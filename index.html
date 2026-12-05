@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GERADOR VIP DE SENSI</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap');
+*{box-sizing:border-box}
+body{margin:0;font-family:'Orbitron',sans-serif;background:radial-gradient(circle at top,#1a0000,#000);display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:15px 15px 40px;color:#fff;overflow-x:hidden}
+#particles{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.login,.container{background:linear-gradient(145deg,#111,#000);padding:20px;border-radius:20px;width:100%;border:2px solid #ff3c00;box-shadow:0 0 25px #ff3c00;margin-top:20px}
+.login{max-width:320px;text-align:center}
+.container{display:none;max-width:350px}
+input,select{width:100%;padding:12px;margin:8px 0 14px;border-radius:10px;background:#1a1a1a;color:#fff;border:1px solid #ff3c00;font-size:14px;font-family:inherit}
+button{width:100%;padding:13px;border:none;border-radius:12px;background:linear-gradient(90deg,#ff3c00,#ff0000);color:#fff;font-weight:bold;cursor:pointer;transition:.3s;box-shadow:0 0 10px #ff3c00;font-size:15px;font-family:inherit}
+button:hover{transform:scale(1.03);box-shadow:0 0 20px #f00}
+.btn-excluir{background:linear-gradient(90deg,#b30000,#f00);width:auto;padding:8px 15px;font-size:12px;border-radius:8px;margin-top:8px}
+.resultado{margin-top:15px;background:#0d0d0d;padding:15px;border-radius:15px;border:1px solid #ff3c00;box-shadow:0 0 15px rgba(255,60,0,.6);font-size:14px;line-height:1.8}
+.adminPanel{display:none;margin-top:20px;background:#0a0a0a;padding:18px;border-radius:15px;border:1px solid #ff3c00;max-height:500px;overflow-y:auto}
+.keyItem{background:#1a0000;padding:12px;margin-top:10px;border-radius:10px;border:1px solid #ff3c00;overflow-wrap:anywhere}
+.key-nome{font-weight:bold;font-size:14px;margin-bottom:5px}
+.key-data{font-size:12px;color:#ffcc99;margin-bottom:5px}
+.key-contador{font-size:12px;font-weight:bold;margin-bottom:6px}
+.key-status{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:bold}
+.status-ativo{background:#060;color:#9f9}
+.status-pouco-tempo{background:#650;color:#ff9}
+.status-expirado{background:#600;color:#f99}
+.status-permanente{background:#004d66;color:#9ef}
+.fixa{font-size:11px;color:#9ef;display:block;margin-top:8px}
+.aviso{text-align:center;padding:10px;color:#fc0;font-size:12px}
+#modoAviso{font-size:11px;text-align:center;margin-bottom:12px}
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<div class="login" id="loginBox">
+    <h2>🔐 LOGIN VIP</h2>
+    <input type="text" id="keyInput" placeholder="Digite sua Key">
+    <button onclick="verificarKey()">ENTRAR</button>
+    <p id="erro" style="color:red;margin-top:10px"></p>
+</div>
+
+<div class="container" id="appBox">
+    <h1 style="text-align:center;font-size:20px">🔥 GERADOR VIP DE SENSI</h1>
+
+    <label>📱 Celular:</label>
+    <select id="celular">
+        <option value="Samsung">Samsung</option>
+        <option value="Motorola">Motorola</option>
+        <option value="Xiaomi">Xiaomi</option>
+    </select>
+
+    <label>🎯 Tipo de Sensibilidade:</label>
+    <select id="tipoSensi">
+        <option value="alta">Alta</option>
+        <option value="media">Média</option>
+        <option value="baixa">Baixa</option>
+    </select>
+
+    <button onclick="criarSensi()" style="margin:10px 0 15px">⚙ CRIAR SENSI</button>
+
+    <div class="resultado" id="resultado"></div>
+
+    <div class="adminPanel" id="adminPanel">
+        <h3 style="text-align:center;margin:0 0 10px">👑 PAINEL DO DONO</h3>
+        <div id="modoAviso"></div>
+
+        <label>Nome da Key:</label>
+        <input type="text" id="novaKey" placeholder="Ex: usuario123">
+
+        <label>Validade:</label>
+        <input type="date" id="dataValidade">
+
+        <button onclick="criarNovaKey()" style="margin:5px 0 15px">✅ CRIAR KEY</button>
+
+        <div id="listaKeys"></div>
+    </div>
+</div>
+
+<script type="module">
+// ==============================================
+// 🔧 COLOQUE SEUS DADOS DO FIREBASE ABAIXO
+// (Se deixar "COLE_AQUI", as keys ficam salvas só neste aparelho)
+// ==============================================
+const firebaseConfig = {
+  apiKey: "AIzaSyDih3G8-POY6FXJPiPooJF7p-7zxrA_4I8",
+  authDomain: "gerador-de-sensi-vip.firebaseapp.com",
+  projectId: "gerador-de-sensi-vip",
+  storageBucket: "gerador-de-sensi-vip.firebasestorage.app",
+  messagingSenderId: "782464582474",
+  appId: "1:782464582474:web:f6d12b5722e876a402f7b3"
+};
+
+const keyDono = "samuel1405@";
+const keyFixa = "samuekey2";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const usaFirebase = !firebaseConfig.apiKey.startsWith("COLE_AQUI");
+
+// ==============================================
+// 💾 ARMAZENAMENTO: Firebase (todos os aparelhos) ou local (só este aparelho)
+// ==============================================
+let db = null, fs = null;
+
+const pronto = (async () => {
+    if (!usaFirebase) return;
+    try {
+        const base = "https://www.gstatic.com/firebasejs/10.12.0/";
+        const [a, f] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-firestore.js")]);
+        db = f.getFirestore(a.initializeApp(firebaseConfig));
+        fs = f;
+    } catch (e) { console.error("Firebase:", e); }
+})();
+
+const LS = "keys_vip";
+const lerLocal = () => { try { return JSON.parse(localStorage.getItem(LS) || "{}"); } catch { return {}; } };
+const gravarLocal = o => { try { localStorage.setItem(LS, JSON.stringify(o)); } catch {} };
+
+async function lerKey(nome) {
+    await pronto;
+    if (db) { const s = await fs.getDoc(fs.doc(db, "keys", nome)); return s.exists() ? s.data() : null; }
+    return lerLocal()[nome] || null;
+}
+async function listarKeys() {
+    await pronto;
+    if (db) { const q = await fs.getDocs(fs.collection(db, "keys")); const o = {}; q.forEach(d => o[d.id] = d.data()); return o; }
+    return lerLocal();
+}
+async function gravarKey(nome, dados) {
+    await pronto;
+    if (db) await fs.setDoc(fs.doc(db, "keys", nome), dados);
+    else { const o = lerLocal(); o[nome] = dados; gravarLocal(o); }
+}
+async function apagarKey(nome) {
+    await pronto;
+    if (db) await fs.deleteDoc(fs.doc(db, "keys", nome));
+    else { const o = lerLocal(); delete o[nome]; gravarLocal(o); }
+}
+
+// Dias restantes (negativo = expirada)
+const dias = v => {
+    const h = new Date(); h.setHours(0, 0, 0, 0);
+    return Math.round((new Date(v + "T00:00:00") - h) / 864e5);
+};
+
+// ==============================================
+// ✅ LOGIN
+// ==============================================
+window.verificarKey = async () => {
+    const k = $("keyInput").value.trim();
+    const erro = $("erro");
+    erro.textContent = "";
+    if (!k) return;
+    if (k === keyDono) return abrirApp(true);
+    if (k === keyFixa) return abrirApp(false);
+    try {
+        const d = await lerKey(k);
+        if (!d) { erro.textContent = "❌ Key inválida!"; return; }
+        if (d.tipo !== "permanente" && dias(d.validade) < 0) { erro.textContent = "❌ Key expirada!"; return; }
+        abrirApp(false);
+    } catch (e) {
+        console.error(e);
+        erro.textContent = "⚠ Erro de conexão!";
+    }
+};
+$("keyInput").addEventListener("keydown", e => { if (e.key === "Enter") verificarKey(); });
+
+function abrirApp(isDono) {
+    $("loginBox").style.display = "none";
+    $("appBox").style.display = "block";
+    if (isDono) { $("adminPanel").style.display = "block"; listar(); }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// ==============================================
+// ➕ CRIAR / 🗑 EXCLUIR KEY
+// ==============================================
+window.criarNovaKey = async () => {
+    const nome = $("novaKey").value.trim();
+    const validade = $("dataValidade").value;
+    if (!nome) return alert("⚠ Digite o nome da key!");
+    if (!validade) return alert("⚠ Escolha a data de validade!");
+    if (nome.includes("/")) return alert("⚠ O nome não pode ter /");
+    if (nome === keyDono || nome === keyFixa) return alert("⚠ Esse nome já é usado!");
+    try {
+        if (await lerKey(nome)) return alert("⚠ Essa key já existe!");
+        await gravarKey(nome, { validade, tipo: "normal" });
+        $("novaKey").value = "";
+        $("dataValidade").value = "";
+        alert("✅ Key criada e salva!");
+        listar();
+    } catch (e) {
+        console.error(e);
+        alert("❌ Erro ao salvar: " + (e.code || e.message));
+    }
+};
+
+async function excluir(nome) {
+    if (!confirm(`Excluir a key "${nome}"?\n\nEssa ação não tem volta!`)) return;
+    try {
+        await apagarKey(nome);
+        listar();
+    } catch (e) {
+        console.error(e);
+        alert("❌ Erro ao excluir: " + (e.code || e.message));
+    }
+}
+
+// ==============================================
+// 📋 LISTAR KEYS
+// ==============================================
+async function listar() {
+    const box = $("listaKeys");
+    box.innerHTML = "<p class='aviso'>🔄 Carregando...</p>";
+    await pronto;
+    $("modoAviso").innerHTML = db
+        ? "<span style='color:#9f9'>☁ Keys salvas na nuvem (Firebase)</span>"
+        : usaFirebase
+            ? "<span style='color:#f66'>❌ Não conectou ao Firebase. Usando modo local.</span>"
+            : "<span style='color:#fc0'>⚠ Modo local: as keys ficam salvas só neste aparelho. Configure o Firebase para valer em todos.</span>";
+    try {
+        const todas = await listarKeys();
+        box.innerHTML = "";
+        [keyFixa, ...Object.keys(todas).filter(n => n !== keyFixa)].forEach(n => {
+            const d = todas[n] || { tipo: "permanente" };
+            let cls, st, txt, cor, data;
+            if (n === keyFixa || d.tipo === "permanente") {
+                cls = "status-permanente"; st = "♾ PERMANENTE"; data = "Não expira nunca"; txt = "🔒 Key permanente"; cor = "#9ef";
+            } else {
+                const x = dias(d.validade);
+                data = "📅 Válida até: " + esc(d.validade);
+                if (x < 0) { cls = "status-expirado"; st = "❌ EXPIRADA"; txt = "⚠ Já expirou!"; cor = "#f66"; }
+                else if (x === 0) { cls = "status-expirado"; st = "❌ EXPIRA HOJE"; txt = "⏰ Expira hoje!"; cor = "#fc0"; }
+                else if (x <= 7) { cls = "status-pouco-tempo"; st = x === 1 ? "⚠ ÚLTIMO DIA" : "⚠ POUCO TEMPO"; txt = "⏳ " + x + (x === 1 ? " dia restante" : " dias restantes"); cor = "#fc0"; }
+                else { cls = "status-ativo"; st = "✅ ATIVADA"; txt = "⏳ " + x + " dias restantes"; cor = "#9f9"; }
+            }
+            const el = document.createElement("div");
+            el.className = "keyItem";
+            el.innerHTML = `<div class="key-nome">🔑 ${esc(n)}</div><div class="key-data">${data}</div><div class="key-contador" style="color:${cor}">${txt}</div><span class="key-status ${cls}">${st}</span>`;
+            if (n === keyFixa) {
+                el.insertAdjacentHTML("beforeend", "<span class='fixa'>🔒 Key fixa — não pode ser excluída</span>");
+            } else {
+                const b = document.createElement("button");
+                b.className = "btn-excluir";
+                b.textContent = "🗑 EXCLUIR";
+                b.onclick = () => excluir(n);
+                el.append(document.createElement("br"), b);
+            }
+            box.appendChild(el);
+        });
+    } catch (e) {
+        console.error(e);
+        box.innerHTML = "<p class='aviso' style='color:red'>❌ Erro ao carregar: " + esc(e.code || e.message) + "</p>";
+    }
+}
+
+// ==============================================
+// 🎯 GERADOR DE SENSI
+// ==============================================
+const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const lim = v => Math.min(Math.max(v, 1), 200);
+let ultima = "";
+
+window.criarSensi = () => {
+    const celular = $("celular").value;
+    const tipo = $("tipoSensi").value;
+    const [dMin, dMax, bMin, bMax] = { alta: [900, 1440, 185, 200], media: [600, 800, 150, 170], baixa: [300, 500, 170, 200] }[tipo];
+    let s, tentativas = 0;
+    do {
+        const base = rnd(bMin, bMax);
+        s = { celular, tipo, dpi: rnd(dMin, dMax), geral: lim(base), redDot: lim(base + 5), mira2x: lim(base - 8), mira4x: lim(base - 15), awm: lim(base - 22), olhadinha: lim(base + 6) };
+    } while (`${s.geral}-${s.redDot}-${s.mira2x}-${s.mira4x}-${s.awm}-${s.olhadinha}` === ultima && ++tentativas < 20);
+    ultima = `${s.geral}-${s.redDot}-${s.mira2x}-${s.mira4x}-${s.awm}-${s.olhadinha}`;
+
+    $("resultado").innerHTML = `
+        📱 Celular: ${esc(celular)}<br>
+        🎯 Tipo: ${tipo.toUpperCase()}<br>
+        ⚙ DPI: ${s.dpi}<br>
+        <hr style="border:none;border-top:1px solid #ff3c00;margin:10px 0">
+        <strong>🔥 SENSI PRONTA:</strong><br>
+        GERAL: ${s.geral}<br>
+        RED DOT: ${s.redDot}<br>
+        MIRA 2X: ${s.mira2x}<br>
+        MIRA 4X: ${s.mira4x}<br>
+        AWM: ${s.awm}<br>
+        OLHADINHA: ${s.olhadinha}`;
+
+    if (db) fs.addDoc(fs.collection(db, "sensisGeradas"), { ...s, data: new Date().toISOString() }).catch(console.error);
+};
+
+// ==============================================
+// ✨ FUNDO DE PARTÍCULAS
+// ==============================================
+const canvas = $("particles");
+const ctx = canvas.getContext("2d");
+let ps = [];
+
+function iniciar() {
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+    ps = Array.from({ length: 70 }, () => ({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, vx: Math.random() - .5, vy: Math.random() - .5 }));
+}
+
+function animar() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ps.forEach(p => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+        if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+        ctx.fillStyle = "#00ffcc";
+        ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.strokeStyle = "rgba(0,255,204,0.2)";
+    for (let a = 0; a < ps.length; a++) for (let b = a + 1; b < ps.length; b++) {
+        const dx = ps[a].x - ps[b].x, dy = ps[a].y - ps[b].y;
+        if (dx * dx + dy * dy < 12000) { ctx.beginPath(); ctx.moveTo(ps[a].x, ps[a].y); ctx.lineTo(ps[b].x, ps[b].y); ctx.stroke(); }
+    }
+    requestAnimationFrame(animar);
+}
+
+iniciar();
+animar();
+addEventListener("resize", iniciar);
+</script>
+
+</body>
+</html>
