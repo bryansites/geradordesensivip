@@ -83,7 +83,6 @@ button:hover{transform:scale(1.03);box-shadow:0 0 20px #f00}
 <script type="module">
 // ==============================================
 // 🔧 COLOQUE SEUS DADOS DO FIREBASE ABAIXO
-// (Se deixar "COLE_AQUI", as keys ficam salvas só neste aparelho)
 // ==============================================
 const firebaseConfig = {
   apiKey: "AIzaSyDih3G8-POY6FXJPiPooJF7p-7zxrA_4I8",
@@ -99,7 +98,6 @@ const keyFixa = "samuekey2";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const usaFirebase = !firebaseConfig.apiKey.startsWith("COLE_AQUI");
 
 // ==============================================
 // 💾 ARMAZENAMENTO: Firebase (todos os aparelhos) ou local (só este aparelho)
@@ -107,7 +105,6 @@ const usaFirebase = !firebaseConfig.apiKey.startsWith("COLE_AQUI");
 let db = null, fs = null;
 
 const pronto = (async () => {
-    if (!usaFirebase) return;
     try {
         const base = "https://www.gstatic.com/firebasejs/10.12.0/";
         const [a, f] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-firestore.js")]);
@@ -116,32 +113,18 @@ const pronto = (async () => {
     } catch (e) { console.error("Firebase:", e); }
 })();
 
-const LS = "keys_vip";
-const lerLocal = () => { try { return JSON.parse(localStorage.getItem(LS) || "{}"); } catch { return {}; } };
-const gravarLocal = o => { try { localStorage.setItem(LS, JSON.stringify(o)); } catch {} };
+// Limpa qualquer key antiga que tenha ficado salva no aparelho
+try { localStorage.removeItem("keys_vip"); } catch {}
 
-async function lerKey(nome) {
+async function conectar() {
     await pronto;
-    if (db) { const s = await fs.getDoc(fs.doc(db, "keys", nome)); return s.exists() ? s.data() : null; }
-    return lerLocal()[nome] || null;
+    if (!db) throw new Error("Sem conexão com o Firebase");
 }
-async function listarKeys() {
-    await pronto;
-    if (db) { const q = await fs.getDocs(fs.collection(db, "keys")); const o = {}; q.forEach(d => o[d.id] = d.data()); return o; }
-    return lerLocal();
-}
-async function gravarKey(nome, dados) {
-    await pronto;
-    if (db) await fs.setDoc(fs.doc(db, "keys", nome), dados);
-    else { const o = lerLocal(); o[nome] = dados; gravarLocal(o); }
-}
-async function apagarKey(nome) {
-    await pronto;
-    if (db) await fs.deleteDoc(fs.doc(db, "keys", nome));
-    else { const o = lerLocal(); delete o[nome]; gravarLocal(o); }
-}
+async function lerKey(nome) { await conectar(); const s = await fs.getDoc(fs.doc(db, "keys", nome)); return s.exists() ? s.data() : null; }
+async function listarKeys() { await conectar(); const q = await fs.getDocs(fs.collection(db, "keys")); const o = {}; q.forEach(d => o[d.id] = d.data()); return o; }
+async function gravarKey(nome, dados) { await conectar(); await fs.setDoc(fs.doc(db, "keys", nome), dados); }
+async function apagarKey(nome) { await conectar(); await fs.deleteDoc(fs.doc(db, "keys", nome)); }
 
-// Dias restantes (negativo = expirada)
 const dias = v => {
     const h = new Date(); h.setHours(0, 0, 0, 0);
     return Math.round((new Date(v + "T00:00:00") - h) / 864e5);
@@ -219,9 +202,7 @@ async function listar() {
     await pronto;
     $("modoAviso").innerHTML = db
         ? "<span style='color:#9f9'>☁ Keys salvas na nuvem (Firebase)</span>"
-        : usaFirebase
-            ? "<span style='color:#f66'>❌ Não conectou ao Firebase. Usando modo local.</span>"
-            : "<span style='color:#fc0'>⚠ Modo local: as keys ficam salvas só neste aparelho. Configure o Firebase para valer em todos.</span>";
+        : "<span style='color:#f66'>❌ Sem conexão com o Firebase. Confira o banco e as regras.</span>";
     try {
         const todas = await listarKeys();
         box.innerHTML = "";
@@ -302,7 +283,8 @@ let ps = [];
 function iniciar() {
     canvas.width = innerWidth;
     canvas.height = innerHeight;
-    ps = Array.from({ length: 70 }, () => ({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, vx: Math.random() - .5, vy: Math.random() - .5 }));
+    const qtd = Math.min(20, Math.max(12, Math.round(canvas.width * canvas.height / 25000)));
+    ps = Array.from({ length: qtd }, () => ({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, vx: Math.random() - .5, vy: Math.random() - .5 }));
 }
 
 function animar() {
@@ -317,14 +299,14 @@ function animar() {
     ctx.strokeStyle = "rgba(0,255,204,0.2)";
     for (let a = 0; a < ps.length; a++) for (let b = a + 1; b < ps.length; b++) {
         const dx = ps[a].x - ps[b].x, dy = ps[a].y - ps[b].y;
-        if (dx * dx + dy * dy < 12000) { ctx.beginPath(); ctx.moveTo(ps[a].x, ps[a].y); ctx.lineTo(ps[b].x, ps[b].y); ctx.stroke(); }
+        if (dx * dx + dy * dy < 18000) { ctx.beginPath(); ctx.moveTo(ps[a].x, ps[a].y); ctx.lineTo(ps[b].x, ps[b].y); ctx.stroke(); }
     }
     requestAnimationFrame(animar);
 }
 
 iniciar();
 animar();
-addEventListener("resize", iniciar);
+addEventListener("resize", () => { canvas.width = innerWidth; canvas.height = innerHeight; });
 </script>
 
 </body>
