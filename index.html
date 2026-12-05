@@ -51,6 +51,7 @@ button:hover{transform:scale(1.03);box-shadow:0 0 20px #f00}
         <option value="Samsung">Samsung</option>
         <option value="Motorola">Motorola</option>
         <option value="Xiaomi">Xiaomi</option>
+        <option value="iPhone">iPhone</option>
     </select>
 
     <label>🎯 Tipo de Sensibilidade:</label>
@@ -94,7 +95,7 @@ const firebaseConfig = {
 };
 
 const keyDono = "samuel1405@";
-const keyFixa = "miguel1405@";
+const keyFixa = "samuekey2";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -253,14 +254,14 @@ window.criarSensi = () => {
     let s, tentativas = 0;
     do {
         const base = rnd(bMin, bMax);
-        s = { celular, tipo, dpi: rnd(dMin, dMax), geral: lim(base), redDot: lim(base + 5), mira2x: lim(base - 8), mira4x: lim(base - 15), awm: lim(base - 22), olhadinha: lim(base + 6) };
+        s = { celular, tipo, dpi: celular === "iPhone" ? null : rnd(dMin, dMax), cursor: celular === "iPhone" ? rnd(...{ alta: [100, 120], media: [70, 100], baixa: [40, 70] }[tipo]) : null, geral: lim(base), redDot: lim(base + 5), mira2x: lim(base - 8), mira4x: lim(base - 15), awm: lim(base - 22), olhadinha: lim(base + 6) };
     } while (`${s.geral}-${s.redDot}-${s.mira2x}-${s.mira4x}-${s.awm}-${s.olhadinha}` === ultima && ++tentativas < 20);
     ultima = `${s.geral}-${s.redDot}-${s.mira2x}-${s.mira4x}-${s.awm}-${s.olhadinha}`;
 
     $("resultado").innerHTML = `
         📱 Celular: ${esc(celular)}<br>
         🎯 Tipo: ${tipo.toUpperCase()}<br>
-        ⚙ DPI: ${s.dpi}<br>
+        ${celular === "iPhone" ? `🖱 Velocidade do cursor: ${s.cursor}<br>🎛 Tipo do cursor: ${tipo === "baixa" ? "PRECISO" : "REFINADO"}` : `⚙ DPI: ${s.dpi}`}<br>
         <hr style="border:none;border-top:1px solid #ff3c00;margin:10px 0">
         <strong>🔥 SENSI PRONTA:</strong><br>
         GERAL: ${s.geral}<br>
@@ -283,7 +284,7 @@ let ps = [];
 function iniciar() {
     canvas.width = innerWidth;
     canvas.height = innerHeight;
-    const qtd = Math.min(20, Math.max(12, Math.round(canvas.width * canvas.height / 25000)));
+    const qtd = Math.min(36, Math.max(24, Math.round(canvas.width * canvas.height / 15000)));
     ps = Array.from({ length: qtd }, () => ({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, vx: Math.random() - .5, vy: Math.random() - .5 }));
 }
 
