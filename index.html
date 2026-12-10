@@ -129,12 +129,14 @@ button:hover{transform:scale(1.03);box-shadow:0 0 20px #f00}
 
         <div id="miniPainel" style="display:none;background:#0d0d0d;border:1px solid #ff3c00;border-radius:12px;padding:12px;margin:0 0 15px">
             <strong style="display:block;text-align:center;margin-bottom:8px">🔑 KEYS CRIADAS</strong>
-            <pre id="miniLista" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:#ffcc99;margin:0 0 10px;font-family:inherit"></pre>
+            <div id="miniLista"></div>
             <button onclick="copiarMini()">📋 COPIAR TODAS</button>
+            <button style="margin-top:8px" onclick="baixarTxt()">💾 CRIAR ARQUIVO .TXT</button>
             <button class="btn-sair" style="margin-top:8px" onclick="fecharMini()">Fechar</button>
         </div>
 
         <h3 style="text-align:center">🔑 KEYS</h3>
+        <button class="btn-excluir" style="width:100%;margin:0 0 10px" onclick="deletarTodas()">🗑 DELETAR TODAS AS KEYS</button>
         <div id="listaKeys"></div>
         <h3 style="text-align:center;margin-top:20px">👥 CONTAS</h3>
         <div id="listaContas"></div>
@@ -321,22 +323,69 @@ window.criarNovaKey = async () => {
     } catch (e) { console.error(e); alert("❌ Erro ao salvar: " + (e.code || e.message)); }
 };
 
-window.mostrarMini = () => {
-    if (!ultimasKeys.length) return alert("Nenhuma key criada nesta sessão ainda.");
-    $("miniLista").textContent = ultimasKeys.join("\n");
-    $("miniPainel").style.display = "block";
-};
-window.fecharMini = () => { $("miniPainel").style.display = "none"; };
-window.copiarMini = async () => {
-    const txt = ultimasKeys.join("\n");
+const SITE = "https://bryansites.github.io/geradordesensivip/";
+const blocoKey = k => `Key entregue pronta para uso: ${k}\nLinks do site: ${SITE}\nCOPIE A KEY`;
+
+async function copiarTexto(txt) {
     try { await navigator.clipboard.writeText(txt); }
     catch {
         const t = document.createElement("textarea");
         t.value = txt; document.body.appendChild(t); t.select();
         document.execCommand("copy"); t.remove();
     }
+}
+
+function renderMini() {
+    const box = $("miniLista");
+    box.innerHTML = "";
+    ultimasKeys.forEach(k => {
+        const el = document.createElement("div");
+        el.style.cssText = "background:#1a0000;border:1px solid #ff3c00;border-radius:10px;padding:10px;margin-bottom:10px;font-size:12px;line-height:1.7;overflow-wrap:anywhere";
+        el.innerHTML = `<div>Key entregue pronta para uso: <b style="color:#ffcc99">${esc(k)}</b></div><div>Links do site: ${esc(SITE)}</div><div style="color:#fc0">COPIE A KEY</div>`;
+        const b = document.createElement("button");
+        b.style.cssText = "margin-top:8px;padding:8px;font-size:12px";
+        b.textContent = "📋 COPIAR ESTA KEY";
+        b.onclick = async () => {
+            await copiarTexto(blocoKey(k));
+            el.remove();
+            if (!box.children.length) fecharMini();
+        };
+        el.appendChild(b);
+        box.appendChild(el);
+    });
+}
+
+window.mostrarMini = () => {
+    if (!ultimasKeys.length) return alert("Nenhuma key criada nesta sessão ainda.");
+    renderMini();
+    $("miniPainel").style.display = "block";
+};
+window.fecharMini = () => { $("miniPainel").style.display = "none"; };
+window.copiarMini = async () => {
+    await copiarTexto(ultimasKeys.map(blocoKey).join("\n\n"));
     fecharMini();
     alert("✅ " + ultimasKeys.length + " key(s) copiada(s)!");
+};
+window.baixarTxt = () => {
+    const blob = new Blob([ultimasKeys.map(blocoKey).join("\n\n") + "\n"], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "keys.txt";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+window.deletarTodas = async () => {
+    if (!confirm("Apagar TODAS as keys?\n\nAs contas já criadas não são apagadas.")) return;
+    try {
+        await conectar();
+        const q = await fs.getDocs(fs.collection(db, "keys"));
+        await Promise.all(q.docs.map(d => fs.deleteDoc(d.ref)));
+        ultimasKeys = [];
+        fecharMini();
+        listar();
+        alert("✅ Keys apagadas!");
+    } catch (e) { console.error(e); alert("❌ Erro ao apagar: " + (e.code || e.message)); }
 };
 
 function card(box, titulo, linhas, botoes) {
