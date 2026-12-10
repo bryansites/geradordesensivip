@@ -9,15 +9,19 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:'Orbitron',sans-serif;background:radial-gradient(circle at top,#1a0000,#000);display:flex;justify-content:center;align-items:flex-start;min-height:100vh;padding:15px 15px 40px;color:#fff;overflow-x:hidden}
 #particles{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-.login,.container{background:linear-gradient(145deg,#111,#000);padding:20px;border-radius:20px;width:100%;border:2px solid #ff3c00;box-shadow:0 0 25px #ff3c00;margin-top:20px}
-.login{max-width:320px;text-align:center}
-.container{display:none;max-width:350px}
+.tela{display:none;width:100%;max-width:360px;margin-top:20px}
+.caixa,.login{background:linear-gradient(145deg,#111,#000);padding:20px;border-radius:20px;width:100%;border:2px solid #ff3c00;box-shadow:0 0 25px #ff3c00}
+.login{text-align:center}
 input,select{width:100%;padding:12px;margin:8px 0 14px;border-radius:10px;background:#1a1a1a;color:#fff;border:1px solid #ff3c00;font-size:14px;font-family:inherit}
 button{width:100%;padding:13px;border:none;border-radius:12px;background:linear-gradient(90deg,#ff3c00,#ff0000);color:#fff;font-weight:bold;cursor:pointer;transition:.3s;box-shadow:0 0 10px #ff3c00;font-size:15px;font-family:inherit}
 button:hover{transform:scale(1.03);box-shadow:0 0 20px #f00}
+.menu-btn{flex:1;padding:22px 8px;font-size:13px;line-height:1.5}
+.btn-sair{background:#222;border:1px solid #ff3c00;box-shadow:none;font-size:12px;padding:8px}
 .btn-excluir{background:linear-gradient(90deg,#b30000,#f00);width:auto;padding:8px 15px;font-size:12px;border-radius:8px;margin-top:8px}
+#engrenagem{display:none;position:fixed;top:10px;right:10px;width:auto;padding:8px 14px;border-radius:50%;z-index:30;font-size:18px}
+#menuConf{display:none;position:fixed;top:62px;right:10px;width:270px;max-width:calc(100vw - 20px);max-height:80vh;overflow-y:auto;background:#0a0a0a;border:1px solid #ff3c00;border-radius:14px;padding:12px;z-index:30;box-shadow:0 0 20px #ff3c00}
+#perfilBox{display:none;margin-top:10px;background:#1a0000;border:1px solid #ff3c00;border-radius:10px;padding:10px}
 .resultado{margin-top:15px;background:#0d0d0d;padding:15px;border-radius:15px;border:1px solid #ff3c00;box-shadow:0 0 15px rgba(255,60,0,.6);font-size:14px;line-height:1.8}
-.adminPanel{display:none;margin-top:20px;background:#0a0a0a;padding:18px;border-radius:15px;border:1px solid #ff3c00;max-height:500px;overflow-y:auto}
 .keyItem{background:#1a0000;padding:12px;margin-top:10px;border-radius:10px;border:1px solid #ff3c00;overflow-wrap:anywhere}
 .key-nome{font-weight:bold;font-size:14px;margin-bottom:5px}
 .key-data{font-size:12px;color:#ffcc99;margin-bottom:5px}
@@ -29,87 +33,133 @@ button:hover{transform:scale(1.03);box-shadow:0 0 20px #f00}
 .status-permanente{background:#004d66;color:#9ef}
 .fixa{font-size:11px;color:#9ef;display:block;margin-top:8px}
 .aviso{text-align:center;padding:10px;color:#fc0;font-size:12px}
-#modoAviso{font-size:11px;text-align:center;margin-bottom:12px}
 .estrela{margin-top:12px;background:#222;border:1px solid #fc0;color:#fc0;box-shadow:0 0 8px #fc0}
 .estrela.ativa{background:#fc0;color:#000}
-.btn-sair{background:#222;border:1px solid #ff3c00;box-shadow:none;font-size:12px;padding:8px}
+.titulo{text-align:center;color:#ff3c00;margin:0 0 10px;font-size:18px}
+h3.sec{text-align:center;margin:18px 0 8px}
 </style>
 </head>
 <body>
 
 <canvas id="particles"></canvas>
 
-<div class="login" id="loginBox">
-    <h2>🔐 LOGIN VIP</h2>
-    <p id="contaInfo" style="font-size:11px;color:#9ef;overflow-wrap:anywhere"></p>
-    <div id="e-g">
-        <p style="font-size:12px;color:#ccc">Entre com sua conta Google para continuar.</p>
-        <button onclick="loginGoogle()">🔑 ENTRAR COM GOOGLE</button>
+<!-- MENU INICIAL -->
+<div class="tela" id="telaMenu">
+    <div class="caixa" style="text-align:center">
+        <h1 class="titulo" style="margin:6px 0 16px">🔥 GERADOR VIP DE SENSI</h1>
+        <div style="display:flex;gap:10px">
+            <button class="menu-btn" onclick="irPara('gerador')">🎮 GERADOR DE SENSI</button>
+            <button class="menu-btn" onclick="irPara('dono')">👑 PAINEL DE DONO</button>
+        </div>
     </div>
-    <div id="e-m">
-        <button onclick="etapa('c')">✨ CRIAR CONTA</button>
-        <button style="margin-top:10px" onclick="etapa('e')">🔓 ENTRAR NA CONTA</button>
-        <button class="btn-sair" style="margin-top:10px" onclick="etapa('d')">👑 Sou o dono</button>
-    </div>
-    <div id="e-c">
-        <input type="password" id="cKey" placeholder="Sua Key" autocapitalize="off" autocomplete="off" autocorrect="off">
-        <button type="button" class="btn-sair" style="margin:-6px 0 12px" onclick="ver('cKey')">👁 Mostrar / ocultar key</button>
-        <input type="text" id="cNome" placeholder="Nome da conta">
-        <input type="password" id="cSenha" placeholder="Crie sua senha (mín. 4)">
-        <button type="button" class="btn-sair" style="margin:-6px 0 12px" onclick="ver('cSenha')">👁 Mostrar / ocultar senha</button>
-        <button onclick="criarConta()">✅ CRIAR CONTA</button>
-    </div>
-    <div id="e-e">
-        <input type="password" id="eSenha" placeholder="Senha da conta">
-        <button type="button" class="btn-sair" style="margin:-6px 0 12px" onclick="ver('eSenha')">👁 Mostrar / ocultar senha</button>
-        <button onclick="entrarConta()">ENTRAR</button>
-    </div>
-    <div id="e-d">
-        <input type="password" id="dKey" placeholder="Key do dono" autocapitalize="off" autocomplete="off" autocorrect="off">
-        <button type="button" class="btn-sair" style="margin:-6px 0 12px" onclick="ver('dKey')">👁 Mostrar / ocultar senha</button>
-        <button onclick="entrarDono()">ENTRAR</button>
-    </div>
-    <p id="erro" style="color:red;margin-top:10px;font-size:12px;overflow-wrap:anywhere"></p>
-    <button class="btn-sair" id="btnVoltar" style="margin-top:6px" onclick="etapa('m')">Voltar</button>
-    <button class="btn-sair" id="btnTrocar" style="margin-top:6px" onclick="sair()">Trocar de conta Google</button>
 </div>
 
-<div class="container" id="appBox">
-    <h1 style="text-align:center;font-size:20px">🔥 GERADOR VIP DE SENSI</h1>
-    <p id="contaApp" style="font-size:11px;color:#9ef;text-align:center;margin:0 0 8px;overflow-wrap:anywhere"></p>
-    <p id="tempoConta" style="font-size:12px;color:#fc0;text-align:center;margin:0 0 8px"></p>
-    <button class="btn-sair" style="margin:0 0 8px" onclick="location.hash='#menu';location.reload()">🏠 Voltar ao menu (dono)</button>
-    <button class="btn-sair" style="margin:0 0 14px" onclick="sair()">Sair da conta</button>
+<!-- GERADOR DE SENSI -->
+<div class="tela" id="telaGerador" style="display:block">
+    <button id="engrenagem" onclick="toggleConf()">⚙</button>
 
-    <label>📱 Celular:</label>
-    <select id="celular">
-        <option value="Samsung">Samsung</option>
-        <option value="Motorola">Motorola</option>
-        <option value="Xiaomi">Xiaomi</option>
-        <option value="iPhone">iPhone</option>
-    </select>
-
-    <label>🎯 Tipo de Sensibilidade:</label>
-    <select id="tipoSensi">
-        <option value="alta">Alta</option>
-        <option value="media">Média</option>
-        <option value="baixa">Baixa</option>
-    </select>
-
-    <button onclick="criarSensi()" style="margin:10px 0 15px">⚙ CRIAR SENSI</button>
-
-    <div class="resultado" id="resultado"></div>
-
-    <div class="resultado" id="salvasBox">
-        <strong>⭐ MINHAS SENSIS SALVAS</strong>
-        <div id="listaSalvas"></div>
+    <div id="menuConf">
+        <button class="btn-sair" onclick="togglePerfil()">👤 Perfil</button>
+        <div id="perfilBox">
+            <div id="perfilInfo" style="font-size:12px;line-height:1.7;overflow-wrap:anywhere"></div>
+            <button class="btn-sair" style="margin-top:10px" onclick="sair()">🚪 Sair da conta</button>
+        </div>
+        <button class="btn-sair" style="margin-top:10px" data-dono onclick="voltarInicio()">🏠 Voltar ao início</button>
     </div>
 
-    <div class="adminPanel" id="adminPanel">
-        <h3 style="text-align:center;margin:0 0 10px">👑 PAINEL DO DONO</h3>
-        <div id="modoAviso"></div>
+    <div class="login" id="login" style="display:block">
+        <h2 style="margin:0 0 6px">🔐 LOGIN VIP</h2>
+        <p id="contaInfo" style="font-size:11px;color:#9ef;overflow-wrap:anywhere"></p>
 
-        <label>Nome da Key:</label>
+        <div id="e-g">
+            <p style="font-size:12px;color:#ccc">Entre com sua conta Google para continuar.</p>
+            <button onclick="loginGoogle()">🔑 ENTRAR COM GOOGLE</button>
+        </div>
+
+        <div id="e-m" style="display:none">
+            <button onclick="etapa('c')">✨ CRIAR CONTA</button>
+            <button style="margin-top:10px" onclick="etapa('e')">🔓 ENTRAR NA CONTA</button>
+        </div>
+
+        <div id="e-c" style="display:none">
+            <input type="password" id="cKey" placeholder="Sua Key" autocapitalize="off" autocomplete="off" autocorrect="off">
+            <button type="button" class="btn-sair" style="margin:-6px 0 12px" onclick="ver('cKey')">👁 Mostrar / ocultar key</button>
+            <input type="text" id="cNome" placeholder="Nome da conta">
+            <input type="password" id="cSenha" placeholder="Crie sua senha (mín. 4)">
+            <button type="button" class="btn-sair" style="margin:-6px 0 12px" onclick="ver('cSenha')">👁 Mostrar / ocultar senha</button>
+            <button onclick="criarConta()">✅ CRIAR CONTA</button>
+        </div>
+
+        <div id="e-e" style="display:none">
+            <input type="password" id="eSenha" placeholder="Senha da conta">
+            <button type="button" class="btn-sair" style="margin:-6px 0 12px" onclick="ver('eSenha')">👁 Mostrar / ocultar senha</button>
+            <button onclick="entrarConta()">ENTRAR</button>
+        </div>
+
+        <p id="erro" style="color:red;margin-top:10px;font-size:12px;overflow-wrap:anywhere"></p>
+        <button class="btn-sair" id="btnVoltar" style="margin-top:6px;display:none" onclick="etapa('m')">⬅ Voltar</button>
+        <button class="btn-sair" id="btnTrocar" style="margin-top:6px;display:none" onclick="sair()">Trocar de conta Google</button>
+        <button class="btn-sair" style="margin-top:6px" data-dono onclick="voltarInicio()">🏠 Voltar ao início</button>
+    </div>
+
+    <div class="caixa" id="appBox" style="display:none;margin-top:20px">
+        <h1 class="titulo">🔥 GERADOR VIP DE SENSI</h1>
+        <p id="tempoConta" style="font-size:12px;color:#fc0;text-align:center;margin:0 0 12px"></p>
+
+        <label>📱 Celular:</label>
+        <select id="celular">
+            <option value="Samsung">Samsung</option>
+            <option value="Motorola">Motorola</option>
+            <option value="Xiaomi">Xiaomi</option>
+            <option value="iPhone">iPhone</option>
+        </select>
+
+        <label>🎯 Tipo de Sensibilidade:</label>
+        <select id="tipoSensi">
+            <option value="alta">Alta</option>
+            <option value="media">Média</option>
+            <option value="baixa">Baixa</option>
+        </select>
+
+        <button onclick="criarSensi()" style="margin:10px 0 15px">⚙ CRIAR SENSI</button>
+
+        <div class="resultado" id="resultado"></div>
+
+        <div class="resultado" style="margin-top:15px">
+            <strong>⭐ MINHAS SENSIS SALVAS</strong>
+            <div id="listaSalvas"></div>
+        </div>
+    </div>
+</div>
+
+<!-- PAINEL DO DONO -->
+<div class="tela" id="telaDono">
+    <div class="caixa" id="dG" style="display:none;text-align:center">
+        <h2 class="titulo">👑 PAINEL DO DONO</h2>
+        <p style="font-size:12px;color:#ccc">Entre com o Gmail do dono.</p>
+        <button onclick="loginDono()">🔑 ENTRAR COM GOOGLE</button>
+        <p id="erroDG" style="color:red;margin-top:10px;font-size:12px;overflow-wrap:anywhere"></p>
+        <button class="btn-sair" style="margin-top:6px" data-dono onclick="voltarInicio()">🏠 Voltar ao início</button>
+    </div>
+
+    <div class="caixa" id="dK" style="display:none;text-align:center">
+        <h2 class="titulo">👑 PAINEL DO DONO</h2>
+        <p id="donoConta" style="font-size:11px;color:#9ef;overflow-wrap:anywhere"></p>
+        <input type="password" id="dKey" placeholder="Key do dono" autocapitalize="off" autocomplete="off" autocorrect="off">
+        <button type="button" class="btn-sair" style="margin:-6px 0 12px" onclick="ver('dKey')">👁 Mostrar / ocultar key</button>
+        <button onclick="entrarDono()">ENTRAR</button>
+        <p id="erroDK" style="color:red;margin-top:10px;font-size:12px;overflow-wrap:anywhere"></p>
+        <button class="btn-sair" style="margin-top:6px" onclick="sair()">Trocar de conta Google</button>
+        <button class="btn-sair" style="margin-top:6px" data-dono onclick="voltarInicio()">🏠 Voltar ao início</button>
+    </div>
+
+    <div class="caixa" id="painelDono" style="display:none">
+        <h2 class="titulo">👑 PAINEL DO DONO</h2>
+        <p style="font-size:11px;color:#9ef;text-align:center;margin:0 0 10px">☁ Keys salvas na nuvem (Firebase)</p>
+        <button class="btn-sair" data-dono onclick="voltarInicio()">🏠 Voltar ao início</button>
+
+        <h3 class="sec">✨ CRIAR KEYS</h3>
+        <label>Nome da key (começo):</label>
         <input type="text" id="novaKey" placeholder="Ex: VIP (vira VIPab12cd)">
 
         <label>Quantidade de keys:</label>
@@ -135,18 +185,25 @@ button:hover{transform:scale(1.03);box-shadow:0 0 20px #f00}
             <button class="btn-sair" style="margin-top:8px" onclick="fecharMini()">Fechar</button>
         </div>
 
-        <h3 style="text-align:center">🔑 KEYS</h3>
+        <h3 class="sec">🔑 KEYS</h3>
         <button class="btn-excluir" style="width:100%;margin:0 0 10px" onclick="deletarTodas()">🗑 DELETAR TODAS AS KEYS</button>
         <div id="listaKeys"></div>
-        <h3 style="text-align:center;margin-top:20px">👥 CONTAS</h3>
+
+        <h3 class="sec">👥 CONTAS</h3>
+        <input type="text" id="buscaConta" placeholder="🔎 Pesquisar por nome, ID, e-mail ou key" oninput="renderContas()">
+
+        <div id="acessoBox" class="keyItem" style="display:none">
+            <div id="acessoInfo"></div>
+            <strong style="display:block;margin-top:10px">⭐ Sensis salvas</strong>
+            <div id="acessoSensis"></div>
+            <button class="btn-sair" style="margin-top:10px" onclick="fecharAcesso()">Fechar</button>
+        </div>
+
         <div id="listaContas"></div>
     </div>
 </div>
 
 <script type="module">
-// ==============================================
-// 🔧 COLOQUE SEUS DADOS DO FIREBASE ABAIXO
-// ==============================================
 const firebaseConfig = {
   apiKey: "AIzaSyDih3G8-POY6FXJPiPooJF7p-7zxrA_4I8",
   authDomain: "gerador-de-sensi-vip.firebaseapp.com",
@@ -157,15 +214,26 @@ const firebaseConfig = {
 };
 
 const keyDono = "samuel1405@";
-const keyFixa = "samuekey2";
+const DONO_EMAIL = "josenascimento2806@gmail.com";
+const SITE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
 
 const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sha = async t => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, "0")).join("");
+const falta = ms => { const m = Math.max(0, Math.floor(ms / 6e4)); return `${Math.floor(m / 1440)}d ${Math.floor(m % 1440 / 60)}h ${m % 60}min`; };
+const fmtData = ms => new Date(ms).toLocaleString("pt-BR");
+const sufixo = (n = 6) => [...crypto.getRandomValues(new Uint8Array(n))].map(b => SITE_CHARS[b % SITE_CHARS.length]).join("");
+const gerarId = () => String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
+const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+const lim = v => Math.min(Math.max(v, 1), 200);
+const ordemSalvas = (a, b) => (b.data || "").localeCompare(a.data || "");
 
-// ==============================================
-// 💾 ARMAZENAMENTO: Firebase (todos os aparelhos) ou local (só este aparelho)
-// ==============================================
-let db = null, fs = null, auth = null, fa = null, user = null, appAberto = false;
+let db = null, fs = null, auth = null, fa = null, user = null;
+let tela = null, conta = null, timerRelogio = null, donoOk = false, iniciado = false, loginAgora = false;
+let ultimasKeys = [], todasContas = [];
+let sensiAtual = null, salvaId = null, ultima = "";
+
+try { localStorage.removeItem("keys_vip"); } catch {}
 
 const pronto = (async () => {
     try {
@@ -174,127 +242,358 @@ const pronto = (async () => {
         const app = a.initializeApp(firebaseConfig);
         db = f.getFirestore(app); fs = f;
         auth = g.getAuth(app); fa = g;
-        fa.onAuthStateChanged(auth, u => { user = u; mostrarEtapa(); });
-    } catch (e) { console.error("Firebase:", e); }
-})();
-
-let conta = null, sessaoNova = false;
-const erro = t => { $("erro").textContent = t; };
-const sha = async t => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, "0")).join("");
-const falta = ms => { const m = Math.max(0, Math.floor(ms / 6e4)); return `${Math.floor(m / 1440)}d ${Math.floor(m % 1440 / 60)}h ${m % 60}min`; };
-
-// Limpa qualquer key antiga que tenha ficado salva no aparelho
-try { localStorage.removeItem("keys_vip"); } catch {}
-
-window.etapa = x => {
-    ["g", "m", "c", "e", "d"].forEach(i => $("e-" + i).style.display = i === x ? "block" : "none");
-    $("btnVoltar").style.display = ["c", "e", "d"].includes(x) ? "block" : "none";
-    $("btnTrocar").style.display = x === "g" ? "none" : "block";
-    erro("");
-};
-
-function mostrarEtapa() {
-    if (appAberto) { if (!user) location.reload(); return; }
-    if (!user) return etapa("g");
-    $("contaInfo").textContent = "Conta Google: " + user.email;
-    if (sessaoNova || location.hash === "#menu") etapa("m"); else autoEntrar();
-}
-
-async function autoEntrar() {
-    etapa("");
-    try {
-        const c = await lerConta(user.uid);
-        if (c && c.expira > Date.now()) { conta = c; return abrirApp(false); }
-    } catch (e) { console.error(e); }
-    etapa("m");
-}
-
-window.loginGoogle = async () => {
-    erro("");
-    try {
-        await pronto;
-        if (!auth) throw new Error("Sem conexão com o Firebase");
-        sessaoNova = true;
-        await fa.signInWithPopup(auth, new fa.GoogleAuthProvider());
+        fa.onAuthStateChanged(auth, u => { user = u; if (iniciado) aoMudarLogin(); });
+        await auth.authStateReady();
+        user = auth.currentUser;
+        iniciado = true;
+        irInicial();
     } catch (e) {
-        sessaoNova = false;
-        console.error(e);
-        if (e.code !== "auth/popup-closed-by-user") erro("⚠ Não deu para entrar: " + (e.code || e.message));
+        console.error("Firebase:", e);
+        erroMsg("⚠ Não consegui carregar o Firebase. Abra o link do site (github.io) no Chrome, não o arquivo salvo.");
     }
-};
-
-window.sair = async () => { await pronto; if (auth) await fa.signOut(auth); };
+})();
 
 async function conectar() {
     await pronto;
     if (!db) throw new Error("Sem conexão com o Firebase");
 }
-const lerConta = async uid => { await conectar(); const s = await fs.getDoc(fs.doc(db, "contas", uid)); return s.exists() ? s.data() : null; };
 
-// ✨ CRIAR CONTA (a contagem dos dias começa aqui)
-window.criarConta = async () => {
-    const key = $("cKey").value.trim(), nome = $("cNome").value.trim(), senha = $("cSenha").value;
-    if (!key || !nome || senha.length < 4) return erro("⚠ Preencha a key, o nome e uma senha de 4 ou mais caracteres.");
-    if (key.includes("/")) return erro("❌ Key inválida!");
-    try {
-        await conectar();
-        const atual = await lerConta(user.uid);
-        if (atual && atual.expira > Date.now()) return erro("⚠ Você já tem conta. Volte e use ENTRAR NA CONTA.");
-        const kr = fs.doc(db, "keys", key), ks = await fs.getDoc(kr);
-        if (!ks.exists() || ks.data().usada) return erro("❌ Key inválida ou já usada!");
-        const k = ks.data();
-        const expira = k.modo === "dias" ? Date.now() + k.dias * 864e5 : new Date(k.validade + "T23:59:59").getTime();
-        if (!(expira > Date.now())) return erro("❌ Key expirada!");
-        const salt = crypto.randomUUID();
-        const c = { nome, email: user.email, salt, hash: await sha(salt + senha), key, criadaEm: Date.now(), expira };
-        await fs.updateDoc(kr, { usada: true, uid: user.uid, email: user.email, nome });
-        await fs.setDoc(fs.doc(db, "contas", user.uid), c);
-        conta = c;
-        abrirApp(false);
-    } catch (e) { console.error(e); erro("⚠ Erro: " + (e.code || e.message)); }
+function mostrar(id) {
+    ["telaMenu", "telaGerador", "telaDono"].forEach(t => $(t).style.display = t === id ? "block" : "none");
+}
+
+window.irPara = async t => {
+    await pronto;
+    tela = t;
+    if (t === "gerador") { mostrar("telaGerador"); return fluxoGerador(); }
+    mostrar("telaDono");
+    return fluxoDono();
 };
 
-// 🔓 ENTRAR NA CONTA
-window.entrarConta = async () => {
-    try {
-        const c = await lerConta(user.uid);
-        if (!c) return erro("❌ Você ainda não tem conta. Volte e use CRIAR CONTA.");
-        if (c.expira <= Date.now()) return erro("❌ Sua conta expirou! Volte e crie a conta com outra key.");
-        if (await sha(c.salt + $("eSenha").value) !== c.hash) return erro("❌ Senha errada!");
-        conta = c;
-        abrirApp(false);
-    } catch (e) { console.error(e); erro("⚠ Erro: " + (e.code || e.message)); }
+window.voltarInicio = async () => {
+    tela = null; donoOk = false;
+    fecharConf(); pararRelogio();
+    $("engrenagem").style.display = "none";
+    await irInicial();
+};
+
+async function irInicial() {
+    if (user && user.email === DONO_EMAIL && tela !== "gerador") {
+        tela = "menu";
+        return mostrar("telaMenu");
+    }
+    tela = user ? "gerador" : null;
+    mostrar("telaGerador");
+    return fluxoGerador();
+}
+
+function aoMudarLogin() {
+    if (tela === "dono") return fluxoDono();
+    irInicial();
+}
+
+window.sair = async () => {
+    tela = null; donoOk = false;
+    await pronto;
+    if (auth) await fa.signOut(auth); else location.reload();
 };
 
 window.ver = id => { const i = $(id); i.type = i.type === "password" ? "text" : "password"; };
 
-window.entrarDono = () => {
-    if ($("dKey").value.trim() !== keyDono) return erro("❌ Key do dono errada!");
-    abrirApp(true);
+/* ================= GERADOR: LOGIN E CONTA ================= */
+
+window.etapa = x => {
+    ["g", "m", "c", "e"].forEach(i => $("e-" + i).style.display = i === x ? "block" : "none");
+    $("btnVoltar").style.display = ["c", "e"].includes(x) ? "block" : "none";
+    $("btnTrocar").style.display = (x === "g" || x === "") ? "none" : "block";
+    erroMsg("");
 };
 
-function abrirApp(isDono) {
-    appAberto = true;
-    history.replaceState(null, "", location.pathname);
-    $("contaApp").textContent = "👤 " + (conta && !isDono ? conta.nome + " • " : "") + user.email;
-    $("loginBox").style.display = "none";
+function erroMsg(t) { $("erro").textContent = t; }
+
+async function fluxoGerador() {
+    fecharConf(); pararRelogio();
+    const ehDono = !!user && user.email === DONO_EMAIL;
+    document.querySelectorAll("[data-dono]").forEach(b => b.style.display = ehDono ? "" : "none");
+    $("appBox").style.display = "none";
+    $("engrenagem").style.display = "none";
+    $("login").style.display = "block";
+    $("resultado").innerHTML = "";
+    sensiAtual = null; salvaId = null; conta = null;
+
+    if (!user) { tela = null; $("contaInfo").textContent = ""; return etapa("g"); }
+
+    $("contaInfo").textContent = "Conta Google: " + user.email;
+    etapa("");
+    const novoLogin = loginAgora;
+    loginAgora = false;
+    if (!novoLogin) {
+        try {
+            const c = await lerConta(user.uid);
+            if (c && c.expira > Date.now()) { conta = c; return abrirApp(); }
+        } catch (e) {
+            console.error(e);
+            etapa("m");
+            return erroMsg("⚠ Erro: " + (e.code || e.message));
+        }
+    }
+    etapa("m");
+}
+
+window.loginGoogle = async () => {
+    erroMsg("");
+    try {
+        await pronto;
+        if (!auth) throw new Error("Sem conexão com o Firebase");
+        loginAgora = true;
+        await fa.signInWithPopup(auth, new fa.GoogleAuthProvider());
+    } catch (e) {
+        console.error(e);
+        loginAgora = false;
+        if (e.code !== "auth/popup-closed-by-user") erroMsg("⚠ Não deu para entrar: " + (e.code || e.message));
+    }
+};
+
+const lerConta = async uid => {
+    await conectar();
+    const s = await fs.getDoc(fs.doc(db, "contas", uid));
+    return s.exists() ? s.data() : null;
+};
+
+window.criarConta = async () => {
+    const key = $("cKey").value.trim(), nome = $("cNome").value.trim(), senha = $("cSenha").value;
+    if (!key || !nome || senha.length < 4) return erroMsg("⚠ Preencha a key, o nome e uma senha de 4 ou mais caracteres.");
+    if (key.includes("/")) return erroMsg("❌ Key inválida!");
+    try {
+        await conectar();
+        const atual = await lerConta(user.uid);
+        if (atual && atual.expira > Date.now()) return erroMsg("⚠ Você já tem conta. Volte e use ENTRAR NA CONTA.");
+        const kr = fs.doc(db, "keys", key), ks = await fs.getDoc(kr);
+        if (!ks.exists() || ks.data().usada) return erroMsg("❌ Key inválida ou já usada!");
+        const k = ks.data();
+        const expira = k.modo === "dias" ? Date.now() + k.dias * 864e5 : new Date(k.validade + "T23:59:59").getTime();
+        if (!(expira > Date.now())) return erroMsg("❌ Key expirada!");
+        const salt = crypto.randomUUID();
+        const c = { id: gerarId(), nome, email: user.email, salt, hash: await sha(salt + senha), key, criadaEm: Date.now(), expira };
+        await fs.updateDoc(kr, { usada: true, uid: user.uid, email: user.email, nome });
+        await fs.setDoc(fs.doc(db, "contas", user.uid), c);
+        conta = c;
+        abrirApp();
+    } catch (e) { console.error(e); erroMsg("⚠ Erro: " + (e.code || e.message)); }
+};
+
+window.entrarConta = async () => {
+    try {
+        const c = await lerConta(user.uid);
+        if (!c) return erroMsg("❌ Você ainda não tem conta. Volte e use CRIAR CONTA.");
+        if (c.expira <= Date.now()) return erroMsg("❌ Sua conta expirou! Volte e crie a conta com outra key.");
+        if (await sha(c.salt + $("eSenha").value) !== c.hash) return erroMsg("❌ Senha errada!");
+        conta = c;
+        abrirApp();
+    } catch (e) { console.error(e); erroMsg("⚠ Erro: " + (e.code || e.message)); }
+};
+
+function abrirApp() {
+    $("login").style.display = "none";
     $("appBox").style.display = "block";
+    $("engrenagem").style.display = "block";
+    pararRelogio();
+    relogio();
+    timerRelogio = setInterval(relogio, 30000);
     carregarSalvas();
-    if (isDono) { $("adminPanel").style.display = "block"; listar(); }
-    else { relogio(); setInterval(relogio, 30000); }
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+function pararRelogio() { if (timerRelogio) { clearInterval(timerRelogio); timerRelogio = null; } }
+
 function relogio() {
+    if (!conta) return;
     const r = conta.expira - Date.now();
-    if (r <= 0) { alert("⏰ Sua conta expirou! Entre de novo com outra key."); return sair(); }
-    $("tempoConta").textContent = "⏳ Sua conta acaba em " + falta(r) + " (" + new Date(conta.expira).toLocaleString("pt-BR") + ")";
+    if (r <= 0) {
+        pararRelogio();
+        alert("⏰ Sua conta expirou! Crie a conta de novo com outra key.");
+        return sair();
+    }
+    $("tempoConta").textContent = "⏳ Sua conta acaba em " + falta(r) + " (" + fmtData(conta.expira) + ")";
+    if ($("perfilBox").style.display === "block") renderPerfil();
 }
 
-// 👑 PAINEL DO DONO
-let ultimasKeys = [];
-const CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz0123456789";
-const sufixo = (n = 6) => [...crypto.getRandomValues(new Uint8Array(n))].map(b => CHARS[b % CHARS.length]).join("");
+/* ================= CONFIGURAÇÃO / PERFIL ================= */
+
+window.toggleConf = () => {
+    const m = $("menuConf");
+    if (m.style.display === "block") fecharConf();
+    else m.style.display = "block";
+};
+
+function fecharConf() {
+    $("menuConf").style.display = "none";
+    $("perfilBox").style.display = "none";
+}
+
+window.togglePerfil = () => {
+    const p = $("perfilBox");
+    const abrir = p.style.display !== "block";
+    p.style.display = abrir ? "block" : "none";
+    if (abrir) renderPerfil();
+};
+
+function renderPerfil() {
+    if (!conta) return;
+    const r = conta.expira - Date.now();
+    $("perfilInfo").innerHTML = `
+        👤 <b>Nome:</b> ${esc(conta.nome)}<br>
+        📧 <b>Google:</b> ${esc(conta.email)}<br>
+        🆔 <b>ID da conta:</b> ${esc(conta.id || "—")}<br>
+        🔑 <b>Key usada:</b> ${esc(conta.key)}<br>
+        📅 <b>Criada em:</b> ${fmtData(conta.criadaEm)}<br>
+        📅 <b>Acaba em:</b> ${fmtData(conta.expira)}<br>
+        <span style="color:#fc0">⏳ <b>Faltam:</b> ${r > 0 ? falta(r) : "expirada"}</span>`;
+}
+
+/* ================= GERADOR DE SENSI ================= */
+
+window.criarSensi = () => {
+    const celular = $("celular").value, tipo = $("tipoSensi").value;
+    const [dMin, dMax, bMin, bMax] = { alta: [900, 1440, 185, 200], media: [600, 800, 150, 170], baixa: [300, 500, 170, 200] }[tipo];
+    const cursorFaixa = { alta: [100, 120], media: [70, 100], baixa: [40, 70] }[tipo];
+    const ehIphone = celular === "iPhone";
+    let s, t = 0;
+    do {
+        const base = rnd(bMin, bMax);
+        s = {
+            celular, tipo,
+            dpi: ehIphone ? null : rnd(dMin, dMax),
+            cursor: ehIphone ? rnd(cursorFaixa[0], cursorFaixa[1]) : null,
+            geral: lim(base), redDot: lim(base + 5), mira2x: lim(base - 8),
+            mira4x: lim(base - 15), awm: lim(base - 22), olhadinha: lim(base + 6)
+        };
+    } while (`${s.geral}-${s.redDot}-${s.mira2x}-${s.mira4x}-${s.awm}-${s.olhadinha}` === ultima && ++t < 20);
+    ultima = `${s.geral}-${s.redDot}-${s.mira2x}-${s.mira4x}-${s.awm}-${s.olhadinha}`;
+
+    sensiAtual = s; salvaId = null;
+    $("resultado").innerHTML = `
+        📱 Celular: ${esc(celular)}<br>
+        🎯 Tipo: ${tipo.toUpperCase()}<br>
+        ${ehIphone
+            ? `🖱 Velocidade do cursor: ${s.cursor}<br>🎛 Tipo do cursor: ${tipo === "baixa" ? "PRECISO" : "REFINADO"}`
+            : `⚙ DPI: ${s.dpi}`}<br>
+        <hr style="border:none;border-top:1px solid #ff3c00;margin:10px 0">
+        <strong>🔥 SENSI PRONTA:</strong><br>
+        GERAL: ${s.geral}<br>
+        RED DOT: ${s.redDot}<br>
+        MIRA 2X: ${s.mira2x}<br>
+        MIRA 4X: ${s.mira4x}<br>
+        AWM: ${s.awm}<br>
+        OLHADINHA: ${s.olhadinha}<br>
+        <button class="estrela" id="btnEstrela" onclick="alternarEstrela()">☆ SALVAR SENSI</button>`;
+};
+
+window.alternarEstrela = async () => {
+    const b = $("btnEstrela");
+    if (!user || !sensiAtual) return alert("⚠ Entre com o Google para salvar.");
+    b.disabled = true;
+    try {
+        await conectar();
+        if (salvaId) {
+            await fs.deleteDoc(fs.doc(db, "users", user.uid, "sensis", salvaId));
+            salvaId = null;
+        } else {
+            salvaId = (await fs.addDoc(fs.collection(db, "users", user.uid, "sensis"), { ...sensiAtual, data: new Date().toISOString() })).id;
+        }
+        b.textContent = salvaId ? "★ SALVA" : "☆ SALVAR SENSI";
+        b.classList.toggle("ativa", !!salvaId);
+        carregarSalvas();
+    } catch (e) { console.error(e); alert("❌ Erro ao salvar: " + (e.code || e.message)); }
+    b.disabled = false;
+};
+
+function linhaSensi(i) {
+    const extra = i.cursor
+        ? `🖱 Cursor: ${esc(i.cursor)} • ${i.tipo === "baixa" ? "PRECISO" : "REFINADO"}`
+        : `⚙ DPI: ${esc(i.dpi)}`;
+    return `<div class="key-nome">⭐ ${esc(i.celular)} — ${esc(String(i.tipo).toUpperCase())}</div>
+        <div class="key-data">${extra}</div>
+        <div style="font-size:12px;line-height:1.7">GERAL ${esc(i.geral)} • RED DOT ${esc(i.redDot)}<br>MIRA 2X ${esc(i.mira2x)} • MIRA 4X ${esc(i.mira4x)}<br>AWM ${esc(i.awm)} • OLHADINHA ${esc(i.olhadinha)}</div>`;
+}
+
+async function carregarSalvas() {
+    const box = $("listaSalvas");
+    if (!user) return;
+    try {
+        await conectar();
+        const q = await fs.getDocs(fs.collection(db, "users", user.uid, "sensis"));
+        const itens = [];
+        q.forEach(d => itens.push({ id: d.id, ...d.data() }));
+        itens.sort(ordemSalvas);
+        box.innerHTML = itens.length ? "" : "<p class='aviso'>Nenhuma sensi salva ainda. Toque na ☆ para salvar.</p>";
+        itens.forEach(i => {
+            const el = document.createElement("div");
+            el.className = "keyItem";
+            el.innerHTML = linhaSensi(i);
+            const b = document.createElement("button");
+            b.className = "btn-excluir";
+            b.textContent = "🗑 REMOVER";
+            b.onclick = async () => {
+                try {
+                    await fs.deleteDoc(fs.doc(db, "users", user.uid, "sensis", i.id));
+                    if (i.id === salvaId) {
+                        salvaId = null;
+                        const bt = $("btnEstrela");
+                        if (bt) { bt.textContent = "☆ SALVAR SENSI"; bt.classList.remove("ativa"); }
+                    }
+                    carregarSalvas();
+                } catch (e) { console.error(e); alert("❌ Erro ao remover: " + (e.code || e.message)); }
+            };
+            el.appendChild(b);
+            box.appendChild(el);
+        });
+    } catch (e) {
+        console.error(e);
+        box.innerHTML = "<p class='aviso' style='color:red'>❌ Erro ao carregar: " + esc(e.code || e.message) + "</p>";
+    }
+}
+
+/* ================= PAINEL DO DONO: LOGIN ================= */
+
+async function fluxoDono() {
+    ["dG", "dK", "painelDono"].forEach(i => $(i).style.display = "none");
+    $("erroDG").textContent = "";
+    if (!user) { donoOk = false; $("dG").style.display = "block"; return; }
+    if (user.email !== DONO_EMAIL) {
+        donoOk = false;
+        $("erroDG").textContent = "❌ Esse Gmail não é o do dono. Entre com o Gmail do dono.";
+        $("dG").style.display = "block";
+        return;
+    }
+    if (!donoOk) {
+        $("donoConta").textContent = "Conta Google: " + user.email;
+        $("erroDK").textContent = "";
+        $("dK").style.display = "block";
+        return;
+    }
+    $("painelDono").style.display = "block";
+    listar();
+}
+
+window.loginDono = async () => {
+    $("erroDG").textContent = "";
+    try {
+        await pronto;
+        if (!auth) throw new Error("Sem conexão com o Firebase");
+        await fa.signInWithPopup(auth, new fa.GoogleAuthProvider());
+    } catch (e) {
+        if (e.code !== "auth/popup-closed-by-user") $("erroDG").textContent = "⚠ " + (e.code || e.message);
+    }
+};
+
+window.entrarDono = () => {
+    if ($("dKey").value.trim() !== keyDono) return $("erroDK").textContent = "❌ Key do dono errada!";
+    donoOk = true;
+    fluxoDono();
+};
+
+/* ================= PAINEL DO DONO: KEYS ================= */
 
 window.criarNovaKey = async () => {
     const prefixo = $("novaKey").value.trim(), d = $("duracao").value, validade = $("dataValidade").value;
@@ -323,7 +622,7 @@ window.criarNovaKey = async () => {
     } catch (e) { console.error(e); alert("❌ Erro ao salvar: " + (e.code || e.message)); }
 };
 
-const blocoKey = k => `Key entregue pronta para uso: ${k}\ `;
+const blocoKey = k => `Key entregue pronta pra uso: ${k}`;
 
 async function copiarTexto(txt) {
     try { await navigator.clipboard.writeText(txt); }
@@ -340,7 +639,7 @@ function renderMini() {
     ultimasKeys.forEach(k => {
         const el = document.createElement("div");
         el.style.cssText = "background:#1a0000;border:1px solid #ff3c00;border-radius:10px;padding:10px;margin-bottom:10px;font-size:12px;line-height:1.7;overflow-wrap:anywhere";
-        el.innerHTML = `<div>Key entregue pronta para uso: <b style="color:#ffcc99">${esc(k)}</b></div><div>Links do site: ${esc(SITE)}</div><div style="color:#fc0">COPIE A KEY</div>`;
+        el.innerHTML = `<div>Key entregue pronta pra uso: <b style="color:#ffcc99">${esc(k)}</b></div>`;
         const b = document.createElement("button");
         b.style.cssText = "margin-top:8px;padding:8px;font-size:12px";
         b.textContent = "📋 COPIAR ESTA KEY";
@@ -391,149 +690,160 @@ function card(box, titulo, linhas, botoes) {
     const el = document.createElement("div");
     el.className = "keyItem";
     el.innerHTML = `<div class="key-nome">${esc(titulo)}</div>` + linhas.map(l => `<div class="key-data">${esc(l)}</div>`).join("");
-    botoes.forEach(([t, f]) => { const b = document.createElement("button"); b.className = "btn-excluir"; b.style.marginRight = "6px"; b.textContent = t; b.onclick = f; el.appendChild(b); });
+    botoes.forEach(([t, f]) => {
+        const b = document.createElement("button");
+        b.className = "btn-excluir";
+        b.style.marginRight = "6px";
+        b.textContent = t;
+        b.onclick = f;
+        el.appendChild(b);
+    });
     box.appendChild(el);
 }
 
 async function acao(f) {
-    try { await f(); listar(); } catch (e) { console.error(e); alert("❌ Erro: " + (e.code || e.message)); }
+    try { await f(); listar(); }
+    catch (e) { console.error(e); alert("❌ Erro: " + (e.code || e.message)); }
 }
 
+/* ================= PAINEL DO DONO: CONTAS ================= */
+
 async function listar() {
-    const kb = $("listaKeys"), cb = $("listaContas");
-    kb.innerHTML = cb.innerHTML = "<p class='aviso'>🔄 Carregando...</p>";
+    const kb = $("listaKeys");
+    kb.innerHTML = "<p class='aviso'>🔄 Carregando...</p>";
     try {
         await conectar();
         const [ks, cs] = await Promise.all([fs.getDocs(fs.collection(db, "keys")), fs.getDocs(fs.collection(db, "contas"))]);
         kb.innerHTML = ks.empty ? "<p class='aviso'>Nenhuma key criada.</p>" : "";
-        cb.innerHTML = cs.empty ? "<p class='aviso'>Nenhuma conta criada.</p>" : "";
         ks.forEach(d => {
             const k = d.data();
-            card(kb, "🔑 " + d.id, [k.modo === "dias" ? k.dias + " dias (contam ao criar a conta)" : "Até " + k.validade, k.usada ? "✅ Usada por " + (k.nome || "") + " (" + (k.email || "") + ")" : "🟢 Livre"],
+            card(kb, "🔑 " + d.id,
+                [k.modo === "dias" ? k.dias + " dias (contam ao criar a conta)" : "Até " + k.validade,
+                 k.usada ? "✅ Usada por " + (k.nome || "") + " (" + (k.email || "") + ")" : "🟢 Livre"],
                 [["🗑 EXCLUIR", () => confirm('Excluir a key "' + d.id + '"?') && acao(() => fs.deleteDoc(fs.doc(db, "keys", d.id)))]]);
         });
-        cs.forEach(d => {
-            const c = d.data(), r = c.expira - Date.now();
-            card(cb, "👤 " + c.nome, [c.email, r > 0 ? "⏳ Faltam " + falta(r) : "❌ EXPIRADA", "Até " + new Date(c.expira).toLocaleString("pt-BR"), "Key: " + c.key], [
-                ["🔐 TROCAR SENHA", () => { const n = prompt("Nova senha para " + c.nome + " (mín. 4):"); if (n && n.length >= 4) acao(async () => { const salt = crypto.randomUUID(); await fs.updateDoc(fs.doc(db, "contas", d.id), { salt, hash: await sha(salt + n) }); alert("✅ Senha trocada!"); }); }],
-                ["🗑 EXCLUIR", () => confirm('Excluir a conta "' + c.nome + '"?') && acao(() => fs.deleteDoc(fs.doc(db, "contas", d.id)))]
-            ]);
-        });
+
+        todasContas = [];
+        for (const d of cs.docs) {
+            const c = d.data();
+            if (!c.id) {
+                c.id = gerarId();
+                try { await fs.updateDoc(fs.doc(db, "contas", d.id), { id: c.id }); }
+                catch (e) { console.error(e); }
+            }
+            todasContas.push({ uid: d.id, ...c });
+        }
+        renderContas();
     } catch (e) {
         console.error(e);
         kb.innerHTML = "<p class='aviso' style='color:red'>❌ Erro ao carregar: " + esc(e.code || e.message) + "</p>";
-        cb.innerHTML = "";
+        $("listaContas").innerHTML = "";
     }
 }
 
-etapa("g");
-
-const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
-const lim = v => Math.min(Math.max(v, 1), 200);
-let ultima = "", sensiAtual = null, salvaId = null;
-
-// ⭐ Salvar sensi na conta Google de cada pessoa
-window.alternarEstrela = async () => {
-    const b = $("btnEstrela");
-    if (!user || !db || !sensiAtual) return alert("⚠ Entre com o Google para salvar.");
-    b.disabled = true;
-    try {
-        const col = fs.collection(db, "users", user.uid, "sensis");
-        if (salvaId) { await fs.deleteDoc(fs.doc(col, salvaId)); salvaId = null; }
-        else { salvaId = (await fs.addDoc(col, { ...sensiAtual, data: new Date().toISOString() })).id; }
-        b.textContent = salvaId ? "★ SALVA" : "☆ SALVAR SENSI";
-        b.classList.toggle("ativa", !!salvaId);
-        carregarSalvas();
-    } catch (e) {
-        console.error(e);
-        alert("❌ Erro ao salvar: " + (e.code || e.message));
-    }
-    b.disabled = false;
+window.renderContas = () => {
+    const box = $("listaContas");
+    const q = $("buscaConta").value.trim().toLowerCase();
+    const lista = todasContas.filter(c => !q || [c.nome, c.id, c.email, c.key].some(v => String(v || "").toLowerCase().includes(q)));
+    box.innerHTML = !todasContas.length
+        ? "<p class='aviso'>Nenhuma conta criada.</p>"
+        : (!lista.length ? "<p class='aviso'>Nenhuma conta encontrada.</p>" : "");
+    lista.forEach(c => {
+        const r = c.expira - Date.now();
+        card(box, "👤 " + c.nome, [
+            "🆔 ID: " + c.id,
+            "📧 " + c.email,
+            "🔑 Key usada: " + c.key,
+            r > 0 ? "⏳ Faltam " + falta(r) : "❌ EXPIRADA",
+            "Acaba em: " + fmtData(c.expira),
+            "Criada em: " + fmtData(c.criadaEm)
+        ], [
+            ["👁 ACESSAR", () => acessarConta(c)],
+            ["🔐 TROCAR SENHA", () => trocarSenha(c)],
+            ["🗑 EXCLUIR", () => excluirConta(c)]
+        ]);
+    });
 };
 
-async function carregarSalvas() {
-    const box = $("listaSalvas");
-    if (!user) return;
-    await pronto;
-    if (!db) { box.innerHTML = "<p class='aviso' style='color:red'>❌ Sem conexão com o Firebase</p>"; return; }
+async function trocarSenha(c) {
+    const n = prompt("Nova senha para " + c.nome + " (mín. 4):");
+    if (!n || n.length < 4) return;
+    acao(async () => {
+        const salt = crypto.randomUUID();
+        await fs.updateDoc(fs.doc(db, "contas", c.uid), { salt, hash: await sha(salt + n) });
+        alert("✅ Senha trocada!");
+    });
+}
+
+function excluirConta(c) {
+    if (!confirm('Excluir a conta "' + c.nome + '"?')) return;
+    fecharAcesso();
+    acao(() => fs.deleteDoc(fs.doc(db, "contas", c.uid)));
+}
+
+window.fecharAcesso = () => { $("acessoBox").style.display = "none"; };
+
+window.acessarConta = c => {
+    const r = c.expira - Date.now();
+    $("acessoInfo").innerHTML = `
+        <div class="key-nome">👤 ${esc(c.nome)}</div>
+        <div class="key-data">🆔 ID: ${esc(c.id)}</div>
+        <div class="key-data">📧 ${esc(c.email)}</div>
+        <div class="key-data">🔑 Key usada: ${esc(c.key)}</div>
+        <div class="key-data">📅 Criada em: ${fmtData(c.criadaEm)}</div>
+        <div class="key-data">📅 Acaba em: ${fmtData(c.expira)}</div>
+        <div class="key-contador" style="color:${r > 0 ? "#9f9" : "#f66"}">${r > 0 ? "⏳ Faltam " + falta(r) : "❌ EXPIRADA"}</div>`;
+    $("acessoBox").style.display = "block";
+    $("acessoBox").scrollIntoView({ behavior: "smooth" });
+    carregarSensisDe(c);
+};
+
+async function carregarSensisDe(c) {
+    const box = $("acessoSensis");
+    box.innerHTML = "🔄 Carregando...";
     try {
-        const q = await fs.getDocs(fs.collection(db, "users", user.uid, "sensis"));
+        await conectar();
+        const q = await fs.getDocs(fs.collection(db, "users", c.uid, "sensis"));
         const itens = [];
         q.forEach(d => itens.push({ id: d.id, ...d.data() }));
-        itens.sort((a, b) => (b.data || "").localeCompare(a.data || ""));
-        box.innerHTML = itens.length ? "" : "<p class='aviso'>Nenhuma sensi salva ainda. Toque na ☆ para salvar.</p>";
+        itens.sort(ordemSalvas);
+        box.innerHTML = itens.length ? "" : "<p class='aviso'>Nenhuma sensi salva.</p>";
         itens.forEach(i => {
             const el = document.createElement("div");
             el.className = "keyItem";
-            const extra = i.cursor ? `🖱 Cursor: ${esc(i.cursor)} • ${i.tipo === "baixa" ? "PRECISO" : "REFINADO"}` : `⚙ DPI: ${esc(i.dpi)}`;
-            el.innerHTML = `<div class="key-nome">⭐ ${esc(i.celular)} — ${esc(String(i.tipo).toUpperCase())}</div><div class="key-data">${extra}</div><div style="font-size:12px;line-height:1.7">GERAL ${esc(i.geral)} • RED DOT ${esc(i.redDot)}<br>MIRA 2X ${esc(i.mira2x)} • MIRA 4X ${esc(i.mira4x)}<br>AWM ${esc(i.awm)} • OLHADINHA ${esc(i.olhadinha)}</div>`;
+            el.innerHTML = linhaSensi(i);
             const b = document.createElement("button");
             b.className = "btn-excluir";
-            b.textContent = "🗑 REMOVER";
-            b.onclick = async () => {
-                try {
-                    await fs.deleteDoc(fs.doc(db, "users", user.uid, "sensis", i.id));
-                    if (i.id === salvaId) {
-                        salvaId = null;
-                        const bt = $("btnEstrela");
-                        if (bt) { bt.textContent = "☆ SALVAR SENSI"; bt.classList.remove("ativa"); }
-                    }
-                    carregarSalvas();
-                } catch (e) { console.error(e); alert("❌ Erro ao remover: " + (e.code || e.message)); }
-            };
+            b.textContent = "🗑 REMOVER SENSI";
+            b.onclick = () => { if (confirm("Remover esta sensi?")) acao(async () => { await fs.deleteDoc(fs.doc(db, "users", c.uid, "sensis", i.id)); }); };
             el.appendChild(b);
             box.appendChild(el);
         });
     } catch (e) {
         console.error(e);
-        box.innerHTML = "<p class='aviso' style='color:red'>❌ Erro ao carregar: " + esc(e.code || e.message) + "</p>";
+        box.innerHTML = "<p class='aviso' style='color:red'>❌ Erro: " + esc(e.code || e.message) + "</p>";
     }
 }
 
-window.criarSensi = () => {
-    const celular = $("celular").value;
-    const tipo = $("tipoSensi").value;
-    const [dMin, dMax, bMin, bMax] = { alta: [900, 1440, 185, 200], media: [600, 800, 150, 170], baixa: [300, 500, 170, 200] }[tipo];
-    let s, tentativas = 0;
-    do {
-        const base = rnd(bMin, bMax);
-        s = { celular, tipo, dpi: celular === "iPhone" ? null : rnd(dMin, dMax), cursor: celular === "iPhone" ? rnd(...{ alta: [100, 120], media: [70, 100], baixa: [40, 70] }[tipo]) : null, geral: lim(base), redDot: lim(base + 5), mira2x: lim(base - 8), mira4x: lim(base - 15), awm: lim(base - 22), olhadinha: lim(base + 6) };
-    } while (`${s.geral}-${s.redDot}-${s.mira2x}-${s.mira4x}-${s.awm}-${s.olhadinha}` === ultima && ++tentativas < 20);
-    ultima = `${s.geral}-${s.redDot}-${s.mira2x}-${s.mira4x}-${s.awm}-${s.olhadinha}`;
+// Clique no fundo: fecha o menu de configurações
+document.addEventListener("click", e => {
+    if (!e.target.closest("#menuConf") && !e.target.closest("#engrenagem")) fecharConf();
+});
 
-    sensiAtual = s; salvaId = null;
-    $("resultado").innerHTML = `
-        📱 Celular: ${esc(celular)}<br>
-        🎯 Tipo: ${tipo.toUpperCase()}<br>
-        ${celular === "iPhone" ? `🖱 Velocidade do cursor: ${s.cursor}<br>🎛 Tipo do cursor: ${tipo === "baixa" ? "PRECISO" : "REFINADO"}` : `⚙ DPI: ${s.dpi}`}<br>
-        <hr style="border:none;border-top:1px solid #ff3c00;margin:10px 0">
-        <strong>🔥 SENSI PRONTA:</strong><br>
-        GERAL: ${s.geral}<br>
-        RED DOT: ${s.redDot}<br>
-        MIRA 2X: ${s.mira2x}<br>
-        MIRA 4X: ${s.mira4x}<br>
-        AWM: ${s.awm}<br>
-        OLHADINHA: ${s.olhadinha}<br>
-        <button class="estrela" id="btnEstrela" onclick="alternarEstrela()">☆ SALVAR SENSI</button>`;
+/* ================= FUNDO DE PARTÍCULAS ================= */
 
-    if (db) fs.addDoc(fs.collection(db, "sensisGeradas"), { ...s, data: new Date().toISOString() }).catch(console.error);
-};
-
-// ==============================================
-// ✨ FUNDO DE PARTÍCULAS
-// ==============================================
 const canvas = $("particles");
 const ctx = canvas.getContext("2d");
 let ps = [];
 
-function iniciar() {
+function iniciarParticulas() {
     canvas.width = innerWidth;
     canvas.height = innerHeight;
     const qtd = Math.min(36, Math.max(24, Math.round(canvas.width * canvas.height / 15000)));
     ps = Array.from({ length: qtd }, () => ({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, vx: Math.random() - .5, vy: Math.random() - .5 }));
 }
 
-function animar() {
+function animarParticulas() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ps.forEach(p => {
         p.x += p.vx; p.y += p.vy;
@@ -547,11 +857,11 @@ function animar() {
         const dx = ps[a].x - ps[b].x, dy = ps[a].y - ps[b].y;
         if (dx * dx + dy * dy < 18000) { ctx.beginPath(); ctx.moveTo(ps[a].x, ps[a].y); ctx.lineTo(ps[b].x, ps[b].y); ctx.stroke(); }
     }
-    requestAnimationFrame(animar);
+    requestAnimationFrame(animarParticulas);
 }
 
-iniciar();
-animar();
+iniciarParticulas();
+animarParticulas();
 addEventListener("resize", () => { canvas.width = innerWidth; canvas.height = innerHeight; });
 </script>
 
