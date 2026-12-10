@@ -110,7 +110,10 @@ button:hover{transform:scale(1.03);box-shadow:0 0 20px #f00}
         <div id="modoAviso"></div>
 
         <label>Nome da Key:</label>
-        <input type="text" id="novaKey" placeholder="Ex: usuario123">
+        <input type="text" id="novaKey" placeholder="Ex: VIP (vira VIPab12cd)">
+
+        <label>Quantidade de keys:</label>
+        <input type="number" id="qtdKeys" value="1" min="1" max="100">
 
         <label>Duração da key:</label>
         <select id="duracao" onchange="document.getElementById('dataValidade').style.display = this.value === 'data' ? 'block' : 'none'">
@@ -121,7 +124,15 @@ button:hover{transform:scale(1.03);box-shadow:0 0 20px #f00}
         </select>
         <input type="date" id="dataValidade" style="display:none">
 
-        <button onclick="criarNovaKey()" style="margin:5px 0 15px">✅ CRIAR KEY</button>
+        <button onclick="criarNovaKey()" style="margin:5px 0 10px">✅ CRIAR KEY</button>
+        <button class="btn-sair" style="margin:0 0 15px" onclick="mostrarMini()">📋 Ver últimas keys criadas</button>
+
+        <div id="miniPainel" style="display:none;background:#0d0d0d;border:1px solid #ff3c00;border-radius:12px;padding:12px;margin:0 0 15px">
+            <strong style="display:block;text-align:center;margin-bottom:8px">🔑 KEYS CRIADAS</strong>
+            <pre id="miniLista" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;color:#ffcc99;margin:0 0 10px;font-family:inherit"></pre>
+            <button onclick="copiarMini()">📋 COPIAR TODAS</button>
+            <button class="btn-sair" style="margin-top:8px" onclick="fecharMini()">Fechar</button>
+        </div>
 
         <h3 style="text-align:center">🔑 KEYS</h3>
         <div id="listaKeys"></div>
@@ -279,19 +290,53 @@ function relogio() {
 }
 
 // 👑 PAINEL DO DONO
+let ultimasKeys = [];
+const CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+const sufixo = (n = 6) => [...crypto.getRandomValues(new Uint8Array(n))].map(b => CHARS[b % CHARS.length]).join("");
+
 window.criarNovaKey = async () => {
-    const nome = $("novaKey").value.trim(), d = $("duracao").value, validade = $("dataValidade").value;
-    if (!nome) return alert("⚠ Digite o nome da key!");
-    if (nome.includes("/")) return alert("⚠ O nome não pode ter /");
+    const prefixo = $("novaKey").value.trim(), d = $("duracao").value, validade = $("dataValidade").value;
+    const qtd = Math.min(100, Math.max(1, parseInt($("qtdKeys").value) || 1));
+    if (!prefixo) return alert("⚠ Digite o nome da key!");
+    if (prefixo.includes("/")) return alert("⚠ O nome não pode ter /");
     if (d === "data" && !validade) return alert("⚠ Escolha a data!");
+    const dados = d === "data" ? { modo: "data", validade, usada: false } : { modo: "dias", dias: +d, usada: false };
     try {
         await conectar();
-        if ((await fs.getDoc(fs.doc(db, "keys", nome))).exists()) return alert("⚠ Essa key já existe!");
-        await fs.setDoc(fs.doc(db, "keys", nome), d === "data" ? { modo: "data", validade, usada: false } : { modo: "dias", dias: +d, usada: false });
+        const criadas = [];
+        for (let t = 0; criadas.length < qtd && t < qtd * 20; t++) {
+            const nome = prefixo + sufixo(6);
+            if (criadas.includes(nome)) continue;
+            const ref = fs.doc(db, "keys", nome);
+            if ((await fs.getDoc(ref)).exists()) continue;
+            await fs.setDoc(ref, dados);
+            criadas.push(nome);
+        }
         $("novaKey").value = "";
-        alert("✅ Key criada!");
+        $("qtdKeys").value = 1;
+        ultimasKeys = criadas;
         listar();
+        if (criadas.length) mostrarMini();
+        if (criadas.length < qtd) alert("⚠ Criei " + criadas.length + " de " + qtd + ". Tente de novo para as restantes.");
     } catch (e) { console.error(e); alert("❌ Erro ao salvar: " + (e.code || e.message)); }
+};
+
+window.mostrarMini = () => {
+    if (!ultimasKeys.length) return alert("Nenhuma key criada nesta sessão ainda.");
+    $("miniLista").textContent = ultimasKeys.join("\n");
+    $("miniPainel").style.display = "block";
+};
+window.fecharMini = () => { $("miniPainel").style.display = "none"; };
+window.copiarMini = async () => {
+    const txt = ultimasKeys.join("\n");
+    try { await navigator.clipboard.writeText(txt); }
+    catch {
+        const t = document.createElement("textarea");
+        t.value = txt; document.body.appendChild(t); t.select();
+        document.execCommand("copy"); t.remove();
+    }
+    fecharMini();
+    alert("✅ " + ultimasKeys.length + " key(s) copiada(s)!");
 };
 
 function card(box, titulo, linhas, botoes) {
