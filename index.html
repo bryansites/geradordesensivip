@@ -39,25 +39,41 @@ button:hover{transform:scale(1.03);box-shadow:0 0 20px #f00}
 
 <canvas id="particles"></canvas>
 
-<div class="login" id="googleBox">
-    <h2>🔐 LOGIN VIP</h2>
-    <p style="font-size:12px;color:#ccc">Entre com sua conta Google para continuar.</p>
-    <button onclick="loginGoogle()">🔑 ENTRAR COM GOOGLE</button>
-    <p id="erroGoogle" style="color:red;margin-top:10px;font-size:12px;overflow-wrap:anywhere"></p>
-</div>
-
-<div class="login" id="loginBox" style="display:none">
+<div class="login" id="loginBox">
     <h2>🔐 LOGIN VIP</h2>
     <p id="contaInfo" style="font-size:11px;color:#9ef;overflow-wrap:anywhere"></p>
-    <input type="text" id="keyInput" placeholder="Digite sua Key">
-    <button onclick="verificarKey()">ENTRAR</button>
-    <p id="erro" style="color:red;margin-top:10px"></p>
-    <button class="btn-sair" onclick="sair()">Trocar de conta</button>
+    <div id="e-g">
+        <p style="font-size:12px;color:#ccc">Entre com sua conta Google para continuar.</p>
+        <button onclick="loginGoogle()">🔑 ENTRAR COM GOOGLE</button>
+    </div>
+    <div id="e-m">
+        <button onclick="etapa('c')">✨ CRIAR CONTA</button>
+        <button style="margin-top:10px" onclick="etapa('e')">🔓 ENTRAR NA CONTA</button>
+        <button class="btn-sair" style="margin-top:10px" onclick="etapa('d')">👑 Sou o dono</button>
+    </div>
+    <div id="e-c">
+        <input type="text" id="cKey" placeholder="Sua Key">
+        <input type="text" id="cNome" placeholder="Nome da conta">
+        <input type="password" id="cSenha" placeholder="Crie sua senha (mín. 4)">
+        <button onclick="criarConta()">✅ CRIAR CONTA</button>
+    </div>
+    <div id="e-e">
+        <input type="password" id="eSenha" placeholder="Senha da conta">
+        <button onclick="entrarConta()">ENTRAR</button>
+    </div>
+    <div id="e-d">
+        <input type="password" id="dKey" placeholder="Key do dono">
+        <button onclick="entrarDono()">ENTRAR</button>
+    </div>
+    <p id="erro" style="color:red;margin-top:10px;font-size:12px;overflow-wrap:anywhere"></p>
+    <button class="btn-sair" id="btnVoltar" style="margin-top:6px" onclick="etapa('m')">Voltar</button>
+    <button class="btn-sair" id="btnTrocar" style="margin-top:6px" onclick="sair()">Trocar de conta Google</button>
 </div>
 
 <div class="container" id="appBox">
     <h1 style="text-align:center;font-size:20px">🔥 GERADOR VIP DE SENSI</h1>
     <p id="contaApp" style="font-size:11px;color:#9ef;text-align:center;margin:0 0 8px;overflow-wrap:anywhere"></p>
+    <p id="tempoConta" style="font-size:12px;color:#fc0;text-align:center;margin:0 0 8px"></p>
     <button class="btn-sair" style="margin:0 0 14px" onclick="sair()">Sair da conta</button>
 
     <label>📱 Celular:</label>
@@ -91,12 +107,21 @@ button:hover{transform:scale(1.03);box-shadow:0 0 20px #f00}
         <label>Nome da Key:</label>
         <input type="text" id="novaKey" placeholder="Ex: usuario123">
 
-        <label>Validade:</label>
-        <input type="date" id="dataValidade">
+        <label>Duração da key:</label>
+        <select id="duracao" onchange="document.getElementById('dataValidade').style.display = this.value === 'data' ? 'block' : 'none'">
+            <option value="7">7 dias</option>
+            <option value="15">15 dias</option>
+            <option value="30">30 dias</option>
+            <option value="data">Escolher data</option>
+        </select>
+        <input type="date" id="dataValidade" style="display:none">
 
         <button onclick="criarNovaKey()" style="margin:5px 0 15px">✅ CRIAR KEY</button>
 
+        <h3 style="text-align:center">🔑 KEYS</h3>
         <div id="listaKeys"></div>
+        <h3 style="text-align:center;margin-top:20px">👥 CONTAS</h3>
+        <div id="listaContas"></div>
     </div>
 </div>
 
@@ -135,160 +160,173 @@ const pronto = (async () => {
     } catch (e) { console.error("Firebase:", e); }
 })();
 
+let conta = null, sessaoNova = false;
+const erro = t => { $("erro").textContent = t; };
+const sha = async t => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, "0")).join("");
+const falta = ms => { const m = Math.max(0, Math.floor(ms / 6e4)); return `${Math.floor(m / 1440)}d ${Math.floor(m % 1440 / 60)}h ${m % 60}min`; };
+
+// Limpa qualquer key antiga que tenha ficado salva no aparelho
+try { localStorage.removeItem("keys_vip"); } catch {}
+
+window.etapa = x => {
+    ["g", "m", "c", "e", "d"].forEach(i => $("e-" + i).style.display = i === x ? "block" : "none");
+    $("btnVoltar").style.display = ["c", "e", "d"].includes(x) ? "block" : "none";
+    $("btnTrocar").style.display = x === "g" ? "none" : "block";
+    erro("");
+};
+
 function mostrarEtapa() {
     if (appAberto) { if (!user) location.reload(); return; }
-    $("googleBox").style.display = user ? "none" : "block";
-    $("loginBox").style.display = user ? "block" : "none";
-    if (user) $("contaInfo").textContent = "Conta: " + user.email;
+    if (!user) return etapa("g");
+    $("contaInfo").textContent = "Conta Google: " + user.email;
+    if (sessaoNova) etapa("m"); else autoEntrar();
+}
+
+async function autoEntrar() {
+    etapa("");
+    try {
+        const c = await lerConta(user.uid);
+        if (c && c.expira > Date.now()) { conta = c; return abrirApp(false); }
+    } catch (e) { console.error(e); }
+    etapa("m");
 }
 
 window.loginGoogle = async () => {
-    $("erroGoogle").textContent = "";
+    erro("");
     try {
         await pronto;
         if (!auth) throw new Error("Sem conexão com o Firebase");
+        sessaoNova = true;
         await fa.signInWithPopup(auth, new fa.GoogleAuthProvider());
     } catch (e) {
+        sessaoNova = false;
         console.error(e);
-        if (e.code !== "auth/popup-closed-by-user") $("erroGoogle").textContent = "⚠ Não deu para entrar: " + (e.code || e.message);
+        if (e.code !== "auth/popup-closed-by-user") erro("⚠ Não deu para entrar: " + (e.code || e.message));
     }
 };
 
 window.sair = async () => { await pronto; if (auth) await fa.signOut(auth); };
 
-// Limpa qualquer key antiga que tenha ficado salva no aparelho
-try { localStorage.removeItem("keys_vip"); } catch {}
-
 async function conectar() {
     await pronto;
     if (!db) throw new Error("Sem conexão com o Firebase");
 }
-async function lerKey(nome) { await conectar(); const s = await fs.getDoc(fs.doc(db, "keys", nome)); return s.exists() ? s.data() : null; }
-async function listarKeys() { await conectar(); const q = await fs.getDocs(fs.collection(db, "keys")); const o = {}; q.forEach(d => o[d.id] = d.data()); return o; }
-async function gravarKey(nome, dados) { await conectar(); await fs.setDoc(fs.doc(db, "keys", nome), dados); }
-async function apagarKey(nome) { await conectar(); await fs.deleteDoc(fs.doc(db, "keys", nome)); }
+const lerConta = async uid => { await conectar(); const s = await fs.getDoc(fs.doc(db, "contas", uid)); return s.exists() ? s.data() : null; };
 
-const dias = v => {
-    const h = new Date(); h.setHours(0, 0, 0, 0);
-    return Math.round((new Date(v + "T00:00:00") - h) / 864e5);
-};
-
-// ==============================================
-// ✅ LOGIN
-// ==============================================
-window.verificarKey = async () => {
-    const k = $("keyInput").value.trim();
-    const erro = $("erro");
-    erro.textContent = "";
-    if (!k) return;
-    if (!user) return mostrarEtapa();
-    if (k === keyDono) return abrirApp(true);
-    if (k === keyFixa) return abrirApp(false);
+// ✨ CRIAR CONTA (a contagem dos dias começa aqui)
+window.criarConta = async () => {
+    const key = $("cKey").value.trim(), nome = $("cNome").value.trim(), senha = $("cSenha").value;
+    if (!key || !nome || senha.length < 4) return erro("⚠ Preencha a key, o nome e uma senha de 4 ou mais caracteres.");
+    if (key.includes("/")) return erro("❌ Key inválida!");
     try {
-        const d = await lerKey(k);
-        if (!d) { erro.textContent = "❌ Key inválida!"; return; }
-        if (d.tipo !== "permanente" && dias(d.validade) < 0) { erro.textContent = "❌ Key expirada!"; return; }
+        await conectar();
+        const atual = await lerConta(user.uid);
+        if (atual && atual.expira > Date.now()) return erro("⚠ Você já tem conta. Volte e use ENTRAR NA CONTA.");
+        const kr = fs.doc(db, "keys", key), ks = await fs.getDoc(kr);
+        if (!ks.exists() || ks.data().usada) return erro("❌ Key inválida ou já usada!");
+        const k = ks.data();
+        const expira = k.modo === "dias" ? Date.now() + k.dias * 864e5 : new Date(k.validade + "T23:59:59").getTime();
+        if (!(expira > Date.now())) return erro("❌ Key expirada!");
+        const salt = crypto.randomUUID();
+        const c = { nome, email: user.email, salt, hash: await sha(salt + senha), key, criadaEm: Date.now(), expira };
+        await fs.updateDoc(kr, { usada: true, uid: user.uid, email: user.email, nome });
+        await fs.setDoc(fs.doc(db, "contas", user.uid), c);
+        conta = c;
         abrirApp(false);
-    } catch (e) {
-        console.error(e);
-        erro.textContent = "⚠ Erro de conexão!";
-    }
+    } catch (e) { console.error(e); erro("⚠ Erro: " + (e.code || e.message)); }
 };
-$("keyInput").addEventListener("keydown", e => { if (e.key === "Enter") verificarKey(); });
+
+// 🔓 ENTRAR NA CONTA
+window.entrarConta = async () => {
+    try {
+        const c = await lerConta(user.uid);
+        if (!c) return erro("❌ Você ainda não tem conta. Volte e use CRIAR CONTA.");
+        if (c.expira <= Date.now()) return erro("❌ Sua conta expirou! Volte e crie a conta com outra key.");
+        if (await sha(c.salt + $("eSenha").value) !== c.hash) return erro("❌ Senha errada!");
+        conta = c;
+        abrirApp(false);
+    } catch (e) { console.error(e); erro("⚠ Erro: " + (e.code || e.message)); }
+};
+
+window.entrarDono = () => {
+    if ($("dKey").value.trim() !== keyDono) return erro("❌ Key do dono errada!");
+    abrirApp(true);
+};
 
 function abrirApp(isDono) {
     appAberto = true;
-    $("contaApp").textContent = "👤 " + (user ? user.email : "");
-    carregarSalvas();
+    $("contaApp").textContent = "👤 " + (conta && !isDono ? conta.nome + " • " : "") + user.email;
     $("loginBox").style.display = "none";
     $("appBox").style.display = "block";
+    carregarSalvas();
     if (isDono) { $("adminPanel").style.display = "block"; listar(); }
+    else { relogio(); setInterval(relogio, 30000); }
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-// ==============================================
-// ➕ CRIAR / 🗑 EXCLUIR KEY
-// ==============================================
-window.criarNovaKey = async () => {
-    const nome = $("novaKey").value.trim();
-    const validade = $("dataValidade").value;
-    if (!nome) return alert("⚠ Digite o nome da key!");
-    if (!validade) return alert("⚠ Escolha a data de validade!");
-    if (nome.includes("/")) return alert("⚠ O nome não pode ter /");
-    if (nome === keyDono || nome === keyFixa) return alert("⚠ Esse nome já é usado!");
-    try {
-        if (await lerKey(nome)) return alert("⚠ Essa key já existe!");
-        await gravarKey(nome, { validade, tipo: "normal" });
-        $("novaKey").value = "";
-        $("dataValidade").value = "";
-        alert("✅ Key criada e salva!");
-        listar();
-    } catch (e) {
-        console.error(e);
-        alert("❌ Erro ao salvar: " + (e.code || e.message));
-    }
-};
-
-async function excluir(nome) {
-    if (!confirm(`Excluir a key "${nome}"?\n\nEssa ação não tem volta!`)) return;
-    try {
-        await apagarKey(nome);
-        listar();
-    } catch (e) {
-        console.error(e);
-        alert("❌ Erro ao excluir: " + (e.code || e.message));
-    }
+function relogio() {
+    const r = conta.expira - Date.now();
+    if (r <= 0) { alert("⏰ Sua conta expirou! Entre de novo com outra key."); return sair(); }
+    $("tempoConta").textContent = "⏳ Sua conta acaba em " + falta(r) + " (" + new Date(conta.expira).toLocaleString("pt-BR") + ")";
 }
 
-// ==============================================
-// 📋 LISTAR KEYS
-// ==============================================
-async function listar() {
-    const box = $("listaKeys");
-    box.innerHTML = "<p class='aviso'>🔄 Carregando...</p>";
-    await pronto;
-    $("modoAviso").innerHTML = db
-        ? "<span style='color:#9f9'>☁ Keys salvas na nuvem (Firebase)</span>"
-        : "<span style='color:#f66'>❌ Sem conexão com o Firebase. Confira o banco e as regras.</span>";
+// 👑 PAINEL DO DONO
+window.criarNovaKey = async () => {
+    const nome = $("novaKey").value.trim(), d = $("duracao").value, validade = $("dataValidade").value;
+    if (!nome) return alert("⚠ Digite o nome da key!");
+    if (nome.includes("/")) return alert("⚠ O nome não pode ter /");
+    if (d === "data" && !validade) return alert("⚠ Escolha a data!");
     try {
-        const todas = await listarKeys();
-        box.innerHTML = "";
-        [keyFixa, ...Object.keys(todas).filter(n => n !== keyFixa)].forEach(n => {
-            const d = todas[n] || { tipo: "permanente" };
-            let cls, st, txt, cor, data;
-            if (n === keyFixa || d.tipo === "permanente") {
-                cls = "status-permanente"; st = "♾ PERMANENTE"; data = "Não expira nunca"; txt = "🔒 Key permanente"; cor = "#9ef";
-            } else {
-                const x = dias(d.validade);
-                data = "📅 Válida até: " + esc(d.validade);
-                if (x < 0) { cls = "status-expirado"; st = "❌ EXPIRADA"; txt = "⚠ Já expirou!"; cor = "#f66"; }
-                else if (x === 0) { cls = "status-expirado"; st = "❌ EXPIRA HOJE"; txt = "⏰ Expira hoje!"; cor = "#fc0"; }
-                else if (x <= 7) { cls = "status-pouco-tempo"; st = x === 1 ? "⚠ ÚLTIMO DIA" : "⚠ POUCO TEMPO"; txt = "⏳ " + x + (x === 1 ? " dia restante" : " dias restantes"); cor = "#fc0"; }
-                else { cls = "status-ativo"; st = "✅ ATIVADA"; txt = "⏳ " + x + " dias restantes"; cor = "#9f9"; }
-            }
-            const el = document.createElement("div");
-            el.className = "keyItem";
-            el.innerHTML = `<div class="key-nome">🔑 ${esc(n)}</div><div class="key-data">${data}</div><div class="key-contador" style="color:${cor}">${txt}</div><span class="key-status ${cls}">${st}</span>`;
-            if (n === keyFixa) {
-                el.insertAdjacentHTML("beforeend", "<span class='fixa'>🔒 Key fixa — não pode ser excluída</span>");
-            } else {
-                const b = document.createElement("button");
-                b.className = "btn-excluir";
-                b.textContent = "🗑 EXCLUIR";
-                b.onclick = () => excluir(n);
-                el.append(document.createElement("br"), b);
-            }
-            box.appendChild(el);
+        await conectar();
+        if ((await fs.getDoc(fs.doc(db, "keys", nome))).exists()) return alert("⚠ Essa key já existe!");
+        await fs.setDoc(fs.doc(db, "keys", nome), d === "data" ? { modo: "data", validade, usada: false } : { modo: "dias", dias: +d, usada: false });
+        $("novaKey").value = "";
+        alert("✅ Key criada!");
+        listar();
+    } catch (e) { console.error(e); alert("❌ Erro ao salvar: " + (e.code || e.message)); }
+};
+
+function card(box, titulo, linhas, botoes) {
+    const el = document.createElement("div");
+    el.className = "keyItem";
+    el.innerHTML = `<div class="key-nome">${esc(titulo)}</div>` + linhas.map(l => `<div class="key-data">${esc(l)}</div>`).join("");
+    botoes.forEach(([t, f]) => { const b = document.createElement("button"); b.className = "btn-excluir"; b.style.marginRight = "6px"; b.textContent = t; b.onclick = f; el.appendChild(b); });
+    box.appendChild(el);
+}
+
+async function acao(f) {
+    try { await f(); listar(); } catch (e) { console.error(e); alert("❌ Erro: " + (e.code || e.message)); }
+}
+
+async function listar() {
+    const kb = $("listaKeys"), cb = $("listaContas");
+    kb.innerHTML = cb.innerHTML = "<p class='aviso'>🔄 Carregando...</p>";
+    try {
+        await conectar();
+        const [ks, cs] = await Promise.all([fs.getDocs(fs.collection(db, "keys")), fs.getDocs(fs.collection(db, "contas"))]);
+        kb.innerHTML = ks.empty ? "<p class='aviso'>Nenhuma key criada.</p>" : "";
+        cb.innerHTML = cs.empty ? "<p class='aviso'>Nenhuma conta criada.</p>" : "";
+        ks.forEach(d => {
+            const k = d.data();
+            card(kb, "🔑 " + d.id, [k.modo === "dias" ? k.dias + " dias (contam ao criar a conta)" : "Até " + k.validade, k.usada ? "✅ Usada por " + (k.nome || "") + " (" + (k.email || "") + ")" : "🟢 Livre"],
+                [["🗑 EXCLUIR", () => confirm('Excluir a key "' + d.id + '"?') && acao(() => fs.deleteDoc(fs.doc(db, "keys", d.id)))]]);
+        });
+        cs.forEach(d => {
+            const c = d.data(), r = c.expira - Date.now();
+            card(cb, "👤 " + c.nome, [c.email, r > 0 ? "⏳ Faltam " + falta(r) : "❌ EXPIRADA", "Até " + new Date(c.expira).toLocaleString("pt-BR"), "Key: " + c.key], [
+                ["🔐 TROCAR SENHA", () => { const n = prompt("Nova senha para " + c.nome + " (mín. 4):"); if (n && n.length >= 4) acao(async () => { const salt = crypto.randomUUID(); await fs.updateDoc(fs.doc(db, "contas", d.id), { salt, hash: await sha(salt + n) }); alert("✅ Senha trocada!"); }); }],
+                ["🗑 EXCLUIR", () => confirm('Excluir a conta "' + c.nome + '"?') && acao(() => fs.deleteDoc(fs.doc(db, "contas", d.id)))]
+            ]);
         });
     } catch (e) {
         console.error(e);
-        box.innerHTML = "<p class='aviso' style='color:red'>❌ Erro ao carregar: " + esc(e.code || e.message) + "</p>";
+        kb.innerHTML = "<p class='aviso' style='color:red'>❌ Erro ao carregar: " + esc(e.code || e.message) + "</p>";
+        cb.innerHTML = "";
     }
 }
 
-// ==============================================
-// 🎯 GERADOR DE SENSI
-// ==============================================
+etapa("g");
+
 const rnd = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
 const lim = v => Math.min(Math.max(v, 1), 200);
 let ultima = "", sensiAtual = null, salvaId = null;
