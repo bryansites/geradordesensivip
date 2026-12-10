@@ -362,12 +362,12 @@ window.mostrarMini = () => {
 };
 window.fecharMini = () => { $("miniPainel").style.display = "none"; };
 window.copiarMini = async () => {
-    await copiarTexto(ultimasKeys.map(blocoKey).join("\n\n"));
+    await copiarTexto(ultimasKeys.map(blocoKey).join("\n"));
     fecharMini();
     alert("✅ " + ultimasKeys.length + " key(s) copiada(s)!");
 };
 window.baixarTxt = () => {
-    const blob = new Blob([ultimasKeys.map(blocoKey).join("\n\n") + "\n"], { type: "text/plain;charset=utf-8" });
+    const blob = new Blob([ultimasKeys.map(blocoKey).join("\n") + "\n"], { type: "text/plain;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = "keys.txt";
