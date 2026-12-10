@@ -293,7 +293,7 @@ function relogio() {
 
 // 👑 PAINEL DO DONO
 let ultimasKeys = [];
-const CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+const CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz0123456789";
 const sufixo = (n = 6) => [...crypto.getRandomValues(new Uint8Array(n))].map(b => CHARS[b % CHARS.length]).join("");
 
 window.criarNovaKey = async () => {
@@ -323,8 +323,7 @@ window.criarNovaKey = async () => {
     } catch (e) { console.error(e); alert("❌ Erro ao salvar: " + (e.code || e.message)); }
 };
 
-const SITE = "https://bryansites.github.io/geradordesensivip/";
-const blocoKey = k => `Key entregue pronta para uso: ${k}\nLinks do site: ${SITE}\nCOPIE A KEY`;
+const blocoKey = k => `Key entregue pronta para uso: ${k}\ `;
 
 async function copiarTexto(txt) {
     try { await navigator.clipboard.writeText(txt); }
