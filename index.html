@@ -52,7 +52,8 @@ button:hover{transform:scale(1.03);box-shadow:0 0 20px #f00}
         <button class="btn-sair" style="margin-top:10px" onclick="etapa('d')">👑 Sou o dono</button>
     </div>
     <div id="e-c">
-        <input type="text" id="cKey" placeholder="Sua Key">
+        <input type="password" id="cKey" placeholder="Sua Key" autocapitalize="off" autocomplete="off" autocorrect="off">
+        <button type="button" class="btn-sair" style="margin:-6px 0 12px" onclick="ver('cKey')">👁 Mostrar / ocultar key</button>
         <input type="text" id="cNome" placeholder="Nome da conta">
         <input type="password" id="cSenha" placeholder="Crie sua senha (mín. 4)">
         <button type="button" class="btn-sair" style="margin:-6px 0 12px" onclick="ver('cSenha')">👁 Mostrar / ocultar senha</button>
