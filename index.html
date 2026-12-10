@@ -55,14 +55,17 @@ button:hover{transform:scale(1.03);box-shadow:0 0 20px #f00}
         <input type="text" id="cKey" placeholder="Sua Key">
         <input type="text" id="cNome" placeholder="Nome da conta">
         <input type="password" id="cSenha" placeholder="Crie sua senha (mín. 4)">
+        <button type="button" class="btn-sair" style="margin:-6px 0 12px" onclick="ver('cSenha')">👁 Mostrar / ocultar senha</button>
         <button onclick="criarConta()">✅ CRIAR CONTA</button>
     </div>
     <div id="e-e">
         <input type="password" id="eSenha" placeholder="Senha da conta">
+        <button type="button" class="btn-sair" style="margin:-6px 0 12px" onclick="ver('eSenha')">👁 Mostrar / ocultar senha</button>
         <button onclick="entrarConta()">ENTRAR</button>
     </div>
     <div id="e-d">
-        <input type="password" id="dKey" placeholder="Key do dono">
+        <input type="password" id="dKey" placeholder="Key do dono" autocapitalize="off" autocomplete="off" autocorrect="off">
+        <button type="button" class="btn-sair" style="margin:-6px 0 12px" onclick="ver('dKey')">👁 Mostrar / ocultar senha</button>
         <button onclick="entrarDono()">ENTRAR</button>
     </div>
     <p id="erro" style="color:red;margin-top:10px;font-size:12px;overflow-wrap:anywhere"></p>
@@ -74,6 +77,7 @@ button:hover{transform:scale(1.03);box-shadow:0 0 20px #f00}
     <h1 style="text-align:center;font-size:20px">🔥 GERADOR VIP DE SENSI</h1>
     <p id="contaApp" style="font-size:11px;color:#9ef;text-align:center;margin:0 0 8px;overflow-wrap:anywhere"></p>
     <p id="tempoConta" style="font-size:12px;color:#fc0;text-align:center;margin:0 0 8px"></p>
+    <button class="btn-sair" style="margin:0 0 8px" onclick="location.hash='#menu';location.reload()">🏠 Voltar ao menu (dono)</button>
     <button class="btn-sair" style="margin:0 0 14px" onclick="sair()">Sair da conta</button>
 
     <label>📱 Celular:</label>
@@ -179,7 +183,7 @@ function mostrarEtapa() {
     if (appAberto) { if (!user) location.reload(); return; }
     if (!user) return etapa("g");
     $("contaInfo").textContent = "Conta Google: " + user.email;
-    if (sessaoNova) etapa("m"); else autoEntrar();
+    if (sessaoNova || location.hash === "#menu") etapa("m"); else autoEntrar();
 }
 
 async function autoEntrar() {
@@ -248,6 +252,8 @@ window.entrarConta = async () => {
     } catch (e) { console.error(e); erro("⚠ Erro: " + (e.code || e.message)); }
 };
 
+window.ver = id => { const i = $(id); i.type = i.type === "password" ? "text" : "password"; };
+
 window.entrarDono = () => {
     if ($("dKey").value.trim() !== keyDono) return erro("❌ Key do dono errada!");
     abrirApp(true);
@@ -255,6 +261,7 @@ window.entrarDono = () => {
 
 function abrirApp(isDono) {
     appAberto = true;
+    history.replaceState(null, "", location.pathname);
     $("contaApp").textContent = "👤 " + (conta && !isDono ? conta.nome + " • " : "") + user.email;
     $("loginBox").style.display = "none";
     $("appBox").style.display = "block";
